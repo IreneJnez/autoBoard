@@ -77,8 +77,8 @@ export default function AgregarRepostajePage() {
       id_coche: formData.id_coche,
       fecha: formData.fecha,
       km_actual: parseFloat(formData.km_actual),
-      litros: parseFloat(formData.litros),
-      precio_litro: parseFloat(formData.precio_litro),
+      litros: formData.litros ? parseFloat(formData.litros) : null,
+      precio_litro: formData.precio_litro ? parseFloat(formData.precio_litro) : null,
       costo_sin_descuento: parseFloat(formData.costo_sin_descuento),
       descuento: parseFloat(formData.descuento),
       costo_real: parseFloat(formData.costo_real),
@@ -120,11 +120,15 @@ export default function AgregarRepostajePage() {
     if (formData.litros && formData.costo_real) {
       const litros = parseFloat(formData.litros);
       const costoReal = parseFloat(formData.costo_real);
-      if (litros > 0) {
+      if (litros > 0 && costoReal > 0) {
         const precioLitro = costoReal / litros;
         setFormData(prev => ({ ...prev, precio_litro: precioLitro.toFixed(3) }));
       }
+    } else {
+      // Limpiar precio_litro si no hay litros
+      setFormData(prev => ({ ...prev, precio_litro: "" }));
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [formData.litros, formData.costo_real]);
 
   // Auto-calcular costo_real cuando cambian costo_sin_descuento o descuento
@@ -242,7 +246,7 @@ export default function AgregarRepostajePage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label htmlFor="litros" className="block text-sm font-medium text-gray-700 mb-2">
-                  Litros *
+                  Litros (opcional)
                 </label>
                 <input
                   type="number"
@@ -252,14 +256,14 @@ export default function AgregarRepostajePage() {
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
                   step="0.01"
                   min="0"
-                  placeholder="40.50"
-                  required
+                  placeholder="40.50 (dejar vacío si no aplica)"
                 />
+                <p className="text-xs text-gray-500 mt-1">Si lo dejas vacío, no se calculará consumo</p>
               </div>
 
               <div>
                 <label htmlFor="precio_litro" className="block text-sm font-medium text-gray-700 mb-2">
-                  Precio por Litro (€/L) *
+                  Precio por Litro (€/L)
                 </label>
                 <input
                   type="number"
@@ -269,11 +273,13 @@ export default function AgregarRepostajePage() {
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors bg-gray-50"
                   step="0.001"
                   min="0"
-                  placeholder="1.559"
+                  placeholder="Se calcula automáticamente"
                   readOnly
                   title="Se calcula automáticamente: Costo Real / Litros"
                 />
-                <p className="text-xs text-gray-500 mt-1">Se calcula automáticamente: Costo Real / Litros</p>
+                <p className="text-xs text-gray-500 mt-1">
+                  {formData.litros ? 'Se calcula automáticamente' : 'Requiere litros'}
+                </p>
               </div>
             </div>
 

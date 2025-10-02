@@ -122,33 +122,34 @@ export default function RepostajesPage() {
     
     console.log("💰 Gasto total calculado:", gastoTotal);
 
-    // Precio medio por litro
-    const precioMedio = repostajesData.length > 0
-      ? repostajesData.reduce((sum, r) => sum + (Number(r.precio_litro) || 0), 0) / repostajesData.length
+    // Precio medio por litro (solo de repostajes con litros registrados)
+    const repostajesConLitros = repostajesData.filter(r => r.litros && r.litros > 0);
+    const precioMedio = repostajesConLitros.length > 0
+      ? repostajesConLitros.reduce((sum, r) => sum + (Number(r.precio_litro) || 0), 0) / repostajesConLitros.length
       : 0;
 
-    console.log("⛽ Precio medio por litro:", precioMedio);
+    console.log("⛽ Precio medio por litro:", precioMedio, `(${repostajesConLitros.length} repostajes con litros)`);
 
-    // Consumo medio (L/100 km)
+    // Consumo medio (L/100 km) - solo considerar repostajes con litros
     let consumoMedio = 0;
-    if (repostajesData.length >= 2) {
+    if (repostajesConLitros.length >= 2) {
       // Ordenar por km
-      const ordenados = [...repostajesData].sort((a, b) => a.km_actual - b.km_actual);
+      const ordenados = [...repostajesConLitros].sort((a, b) => a.km_actual - b.km_actual);
       const primerKm = ordenados[0].km_actual;
       const ultimoKm = ordenados[ordenados.length - 1].km_actual;
       const kmRecorridos = ultimoKm - primerKm;
-      const litrosTotales = repostajesData.reduce((sum, r) => sum + (Number(r.litros) || 0), 0);
+      const litrosTotales = repostajesConLitros.reduce((sum, r) => sum + (Number(r.litros) || 0), 0);
       
       console.log("🛣️ KM recorridos:", kmRecorridos, "Litros totales:", litrosTotales);
       
-      if (kmRecorridos > 0) {
+      if (kmRecorridos > 0 && litrosTotales > 0) {
         consumoMedio = (litrosTotales / kmRecorridos) * 100;
       }
     }
 
     console.log("📈 Consumo medio:", consumoMedio);
 
-    // Coste por kilómetro
+    // Coste por kilómetro (todos los repostajes)
     let costePorKm = 0;
     if (repostajesData.length >= 2) {
       const ordenados = [...repostajesData].sort((a, b) => a.km_actual - b.km_actual);
@@ -178,8 +179,8 @@ export default function RepostajesPage() {
       id_coche: formData.id_coche,
       fecha: formData.fecha,
       km_actual: parseFloat(formData.km_actual),
-      litros: parseFloat(formData.litros),
-      precio_litro: parseFloat(formData.precio_litro),
+      litros: formData.litros ? parseFloat(formData.litros) : null,
+      precio_litro: formData.precio_litro ? parseFloat(formData.precio_litro) : null,
       costo_sin_descuento: parseFloat(formData.costo_sin_descuento),
       descuento: parseFloat(formData.descuento),
       costo_real: parseFloat(formData.costo_real),
@@ -223,8 +224,8 @@ export default function RepostajesPage() {
       id_coche: repostaje.id_coche,
       fecha: repostaje.fecha,
       km_actual: repostaje.km_actual.toString(),
-      litros: repostaje.litros.toString(),
-      precio_litro: repostaje.precio_litro.toString(),
+      litros: repostaje.litros ? repostaje.litros.toString() : "",
+      precio_litro: repostaje.precio_litro ? repostaje.precio_litro.toString() : "",
       costo_sin_descuento: repostaje.costo_sin_descuento.toString(),
       descuento: repostaje.descuento.toString(),
       costo_real: repostaje.costo_real.toString(),
@@ -270,11 +271,15 @@ export default function RepostajesPage() {
     if (formData.litros && formData.costo_real) {
       const litros = parseFloat(formData.litros);
       const costoReal = parseFloat(formData.costo_real);
-      if (litros > 0) {
+      if (litros > 0 && costoReal > 0) {
         const precioLitro = costoReal / litros;
         setFormData(prev => ({ ...prev, precio_litro: precioLitro.toFixed(3) }));
       }
+    } else {
+      // Limpiar precio_litro si no hay litros
+      setFormData(prev => ({ ...prev, precio_litro: "" }));
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [formData.litros, formData.costo_real]);
 
   // Auto-calcular costo_real cuando cambian costo_sin_descuento o descuento
@@ -307,14 +312,14 @@ export default function RepostajesPage() {
   const getPrecioEvolucion = () => {
     if (repostajes.length === 0) return [];
     
-    // Ordenar por fecha ascendente
-    const ordenados = [...repostajes].sort((a, b) => 
-      new Date(a.fecha).getTime() - new Date(b.fecha).getTime()
-    );
+    // Ordenar por fecha ascendente y filtrar solo los que tienen precio_litro
+    const ordenados = [...repostajes]
+      .filter(r => r.precio_litro && r.precio_litro > 0)
+      .sort((a, b) => new Date(a.fecha).getTime() - new Date(b.fecha).getTime());
     
     return ordenados.map(r => ({
       fecha: r.fecha,
-      precio: r.precio_litro,
+      precio: r.precio_litro!,
       fechaCorta: new Date(r.fecha).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' })
     }));
   };
@@ -344,22 +349,25 @@ export default function RepostajesPage() {
 
   // Ranking de gasolineras
   const getRankingGasolineras = () => {
-    const stats: { [gasolinera: string]: { count: number; totalPrecio: number; totalGasto: number } } = {};
+    const stats: { [gasolinera: string]: { count: number; totalPrecio: number; countPrecio: number; totalGasto: number } } = {};
     
     repostajes.forEach(r => {
       const nombre = r.gasolinera || 'Sin especificar';
       if (!stats[nombre]) {
-        stats[nombre] = { count: 0, totalPrecio: 0, totalGasto: 0 };
+        stats[nombre] = { count: 0, totalPrecio: 0, countPrecio: 0, totalGasto: 0 };
       }
       stats[nombre].count++;
-      stats[nombre].totalPrecio += r.precio_litro;
+      if (r.precio_litro && r.precio_litro > 0) {
+        stats[nombre].totalPrecio += r.precio_litro;
+        stats[nombre].countPrecio++;
+      }
       stats[nombre].totalGasto += r.costo_real;
     });
     
     return Object.entries(stats).map(([nombre, data]) => ({
       nombre,
       usos: data.count,
-      precioMedio: data.totalPrecio / data.count,
+      precioMedio: data.countPrecio > 0 ? data.totalPrecio / data.countPrecio : 0,
       gastoTotal: data.totalGasto
     }));
   };
@@ -373,12 +381,17 @@ export default function RepostajesPage() {
     
     if (repostajesAño.length === 0) return null;
     
+    // Filtrar solo repostajes con precio_litro para logros
+    const repostajesConPrecio = repostajesAño.filter(r => r.precio_litro && r.precio_litro > 0);
+    
+    if (repostajesConPrecio.length === 0) return null;
+    
     // Repostaje más barato y más caro del año
-    const masBarato = repostajesAño.reduce((min, r) => 
-      r.precio_litro < min.precio_litro ? r : min
+    const masBarato = repostajesConPrecio.reduce((min, r) => 
+      r.precio_litro! < min.precio_litro! ? r : min
     );
-    const masCaro = repostajesAño.reduce((max, r) => 
-      r.precio_litro > max.precio_litro ? r : max
+    const masCaro = repostajesConPrecio.reduce((max, r) => 
+      r.precio_litro! > max.precio_litro! ? r : max
     );
     
     // Calcular gasto mensual del mes actual vs media
@@ -512,7 +525,7 @@ export default function RepostajesPage() {
       return { valor, y };
     });
 
-    return (
+  return (
       <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-full">
         {/* Líneas de referencia horizontales */}
         {lineasHorizontales.map((linea, i) => (
@@ -734,66 +747,66 @@ export default function RepostajesPage() {
             )}
             
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              {/* Gasto Total */}
+          {/* Gasto Total */}
               <div className={`bg-white rounded-lg shadow border p-4 ${hayFiltrosActivos ? 'border-blue-200' : 'border-gray-100'}`}>
-                <div className="flex items-center justify-between">
-                  <div>
+            <div className="flex items-center justify-between">
+              <div>
                     <p className="text-xs font-medium text-gray-600 uppercase">Gasto Total</p>
                     <p className="text-xl font-bold text-orange-600 mt-1">
-                      {formatCurrency(metricas.gastoTotal)}
-                    </p>
-                  </div>
+                  {formatCurrency(metricas.gastoTotal)}
+                </p>
+              </div>
                   <div className="bg-orange-100 p-2 rounded-lg">
                     <BanknotesIcon className="h-6 w-6 text-orange-600" />
-                  </div>
-                </div>
-              </div>
-
-              {/* Consumo Medio */}
-              <div className={`bg-white rounded-lg shadow border p-4 ${hayFiltrosActivos ? 'border-blue-200' : 'border-gray-100'}`}>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-xs font-medium text-gray-600 uppercase">Consumo Medio</p>
-                    <p className="text-xl font-bold text-red-600 mt-1">
-                      {metricas.consumoMedio > 0 ? `${formatNumber(metricas.consumoMedio, 2)} L/100km` : 'N/A'}
-                    </p>
-                  </div>
-                  <div className="bg-red-100 p-2 rounded-lg">
-                    <FireIcon className="h-6 w-6 text-red-600" />
-                  </div>
-                </div>
-              </div>
-
-              {/* Precio Medio por Litro */}
-              <div className={`bg-white rounded-lg shadow border p-4 ${hayFiltrosActivos ? 'border-blue-200' : 'border-gray-100'}`}>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-xs font-medium text-gray-600 uppercase">Precio Medio/Litro</p>
-                    <p className="text-xl font-bold text-blue-600 mt-1">
-                      {metricas.precioMedio > 0 ? `${formatNumber(metricas.precioMedio, 3)} €/L` : 'N/A'}
-                    </p>
-                  </div>
-                  <div className="bg-blue-100 p-2 rounded-lg">
-                    <ChartBarIcon className="h-6 w-6 text-blue-600" />
-                  </div>
-                </div>
-              </div>
-
-              {/* Coste por Km */}
-              <div className={`bg-white rounded-lg shadow border p-4 ${hayFiltrosActivos ? 'border-blue-200' : 'border-gray-100'}`}>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-xs font-medium text-gray-600 uppercase">Coste por Km</p>
-                    <p className="text-xl font-bold text-green-600 mt-1">
-                      {metricas.costePorKm > 0 ? `${formatNumber(metricas.costePorKm, 3)} €/km` : 'N/A'}
-                    </p>
-                  </div>
-                  <div className="bg-green-100 p-2 rounded-lg">
-                    <CurrencyEuroIcon className="h-6 w-6 text-green-600" />
-                  </div>
-                </div>
               </div>
             </div>
+          </div>
+
+          {/* Consumo Medio */}
+              <div className={`bg-white rounded-lg shadow border p-4 ${hayFiltrosActivos ? 'border-blue-200' : 'border-gray-100'}`}>
+            <div className="flex items-center justify-between">
+              <div>
+                    <p className="text-xs font-medium text-gray-600 uppercase">Consumo Medio</p>
+                    <p className="text-xl font-bold text-red-600 mt-1">
+                  {metricas.consumoMedio > 0 ? `${formatNumber(metricas.consumoMedio, 2)} L/100km` : 'N/A'}
+                </p>
+              </div>
+                  <div className="bg-red-100 p-2 rounded-lg">
+                    <FireIcon className="h-6 w-6 text-red-600" />
+              </div>
+            </div>
+          </div>
+
+          {/* Precio Medio por Litro */}
+              <div className={`bg-white rounded-lg shadow border p-4 ${hayFiltrosActivos ? 'border-blue-200' : 'border-gray-100'}`}>
+            <div className="flex items-center justify-between">
+              <div>
+                    <p className="text-xs font-medium text-gray-600 uppercase">Precio Medio/Litro</p>
+                    <p className="text-xl font-bold text-blue-600 mt-1">
+                  {metricas.precioMedio > 0 ? `${formatNumber(metricas.precioMedio, 3)} €/L` : 'N/A'}
+                </p>
+              </div>
+                  <div className="bg-blue-100 p-2 rounded-lg">
+                    <ChartBarIcon className="h-6 w-6 text-blue-600" />
+              </div>
+            </div>
+          </div>
+
+          {/* Coste por Km */}
+              <div className={`bg-white rounded-lg shadow border p-4 ${hayFiltrosActivos ? 'border-blue-200' : 'border-gray-100'}`}>
+            <div className="flex items-center justify-between">
+              <div>
+                    <p className="text-xs font-medium text-gray-600 uppercase">Coste por Km</p>
+                    <p className="text-xl font-bold text-green-600 mt-1">
+                  {metricas.costePorKm > 0 ? `${formatNumber(metricas.costePorKm, 3)} €/km` : 'N/A'}
+                </p>
+              </div>
+                  <div className="bg-green-100 p-2 rounded-lg">
+                    <CurrencyEuroIcon className="h-6 w-6 text-green-600" />
+              </div>
+            </div>
+          </div>
+        </div>
           </div>
         )}
 
@@ -889,7 +902,7 @@ export default function RepostajesPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <label htmlFor="litros" className="block text-sm font-medium text-gray-700 mb-2">
-                      Litros *
+                      Litros (opcional)
                     </label>
                     <input
                       type="number"
@@ -900,13 +913,13 @@ export default function RepostajesPage() {
                       step="0.01"
                       min="0"
                       placeholder="40.50"
-                      required
                     />
+                    <p className="text-xs text-gray-500 mt-1">Si lo dejas vacío, no se calculará consumo</p>
                   </div>
 
                   <div>
                     <label htmlFor="precio_litro" className="block text-sm font-medium text-gray-700 mb-2">
-                      Precio por Litro (€/L) *
+                      Precio por Litro (€/L)
                     </label>
                     <input
                       type="number"
@@ -916,11 +929,13 @@ export default function RepostajesPage() {
                       className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors bg-gray-50"
                       step="0.001"
                       min="0"
-                      placeholder="1.559"
+                      placeholder="Se calcula automáticamente"
                       readOnly
                       title="Se calcula automáticamente: Costo Real / Litros"
                     />
-                    <p className="text-xs text-gray-500 mt-1">Se calcula automáticamente: Costo Real / Litros</p>
+                    <p className="text-xs text-gray-500 mt-1">
+                      {formData.litros ? 'Se calcula automáticamente' : 'Requiere litros'}
+                    </p>
                   </div>
                 </div>
 
@@ -1196,90 +1211,92 @@ export default function RepostajesPage() {
             </div>
           ) : (
             <>
-              <div className="overflow-x-auto">
-                <table className="min-w-full divide-y divide-gray-200">
-                  <thead className="bg-gray-50">
-                    <tr>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Fecha
-                      </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Vehículo
-                      </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Gasolinera
-                      </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Litros
-                      </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        €/Litro
-                      </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Km Actual
-                      </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Costo Real
-                      </th>
-                      <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Acciones
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="bg-white divide-y divide-gray-200">
+            <div className="overflow-x-auto">
+              <table className="min-w-full divide-y divide-gray-200">
+                <thead className="bg-gray-50">
+                  <tr>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Fecha
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Vehículo
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Gasolinera
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Litros
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      €/Litro
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Km Actual
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Costo Real
+                    </th>
+                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Acciones
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="bg-white divide-y divide-gray-200">
                     {repostajesPaginados.map((repostaje) => {
-                      const precioCalculado = repostaje.costo_real / repostaje.litros;
-                      return (
-                        <tr key={repostaje.id} className="hover:bg-gray-50 transition-colors">
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                            {new Date(repostaje.fecha).toLocaleDateString('es-ES')}
-                          </td>
-                          <td className="px-6 py-4 text-sm text-gray-900">
-                            <div className="font-medium">{repostaje.coche?.nombre}</div>
-                            {repostaje.coche?.marca && repostaje.coche?.modelo && (
-                              <div className="text-xs text-gray-500">
-                                {repostaje.coche.marca} {repostaje.coche.modelo}
-                              </div>
-                            )}
-                          </td>
-                          <td className="px-6 py-4 text-sm text-gray-900">
-                            {repostaje.gasolinera || "-"}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                            {formatNumber(repostaje.litros)} L
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                            {formatNumber(precioCalculado, 3)} €
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                            {formatNumber(repostaje.km_actual, 0)} km
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-orange-600">
-                            {formatCurrency(repostaje.costo_real)}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                            <div className="flex justify-end gap-2">
-                              <button
-                                onClick={() => handleEdit(repostaje)}
-                                className="text-blue-600 hover:text-blue-900 p-1 rounded hover:bg-blue-50 transition-colors"
-                                title="Editar"
-                              >
-                                <PencilIcon className="h-4 w-4" />
-                              </button>
-                              <button
-                                onClick={() => handleDelete(repostaje.id)}
-                                className="text-red-600 hover:text-red-900 p-1 rounded hover:bg-red-50 transition-colors"
-                                title="Eliminar"
-                              >
-                                <TrashIcon className="h-4 w-4" />
-                              </button>
+                      const precioCalculado = repostaje.litros && repostaje.litros > 0 
+                        ? repostaje.costo_real / repostaje.litros 
+                        : null;
+                    return (
+                      <tr key={repostaje.id} className="hover:bg-gray-50 transition-colors">
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                          {new Date(repostaje.fecha).toLocaleDateString('es-ES')}
+                        </td>
+                        <td className="px-6 py-4 text-sm text-gray-900">
+                          <div className="font-medium">{repostaje.coche?.nombre}</div>
+                          {repostaje.coche?.marca && repostaje.coche?.modelo && (
+                            <div className="text-xs text-gray-500">
+                              {repostaje.coche.marca} {repostaje.coche.modelo}
                             </div>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+                          )}
+                        </td>
+                        <td className="px-6 py-4 text-sm text-gray-900">
+                          {repostaje.gasolinera || "-"}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                            {repostaje.litros ? `${formatNumber(repostaje.litros)} L` : "-"}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                            {precioCalculado ? `${formatNumber(precioCalculado, 3)} €` : "-"}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                          {formatNumber(repostaje.km_actual, 0)} km
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-orange-600">
+                          {formatCurrency(repostaje.costo_real)}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                          <div className="flex justify-end gap-2">
+                            <button
+                              onClick={() => handleEdit(repostaje)}
+                              className="text-blue-600 hover:text-blue-900 p-1 rounded hover:bg-blue-50 transition-colors"
+                              title="Editar"
+                            >
+                              <PencilIcon className="h-4 w-4" />
+                            </button>
+                            <button
+                              onClick={() => handleDelete(repostaje.id)}
+                              className="text-red-600 hover:text-red-900 p-1 rounded hover:bg-red-50 transition-colors"
+                              title="Eliminar"
+                            >
+                              <TrashIcon className="h-4 w-4" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
               </div>
 
               {/* Paginación */}
@@ -1386,7 +1403,7 @@ export default function RepostajesPage() {
                       </nav>
                     </div>
                   </div>
-                </div>
+            </div>
               )}
             </>
           )}
@@ -1405,8 +1422,8 @@ export default function RepostajesPage() {
                   <h3 className="text-base font-semibold text-gray-900 mb-4">Evolución del Precio por Litro</h3>
                   <div className="w-full h-64">
                     <LineChart data={getPrecioEvolucion()} />
-                  </div>
-                </div>
+            </div>
+            </div>
               )}
 
               {/* Gráfico de Gasto Mensual */}
@@ -1415,10 +1432,10 @@ export default function RepostajesPage() {
                   <h3 className="text-base font-semibold text-gray-900 mb-4">Gasto Mensual en Combustible</h3>
                   <div className="w-full h-64">
                     <BarChart data={getGastoMensual()} />
-                  </div>
-                </div>
-              )}
             </div>
+            </div>
+              )}
+          </div>
 
             {/* Ranking de Gasolineras */}
             {getRankingGasolineras().length > 0 && (
@@ -1437,7 +1454,7 @@ export default function RepostajesPage() {
                             <div className="flex items-center gap-2">
                               <span className="text-lg font-bold text-blue-700">#{idx + 1}</span>
                               <span className="text-sm text-gray-900 font-medium">{g.nombre}</span>
-                            </div>
+        </div>
                             <span className="text-sm text-blue-700 font-semibold">{g.usos} veces</span>
                           </div>
                         ))}
@@ -1449,7 +1466,7 @@ export default function RepostajesPage() {
                     <div className="text-sm font-medium text-green-600 mb-3">💰 Más Económicas (€/L)</div>
                     <div className="space-y-2">
                       {getRankingGasolineras()
-                        .filter(g => g.nombre !== 'Sin especificar')
+                        .filter(g => g.nombre !== 'Sin especificar' && g.precioMedio > 0)
                         .sort((a, b) => a.precioMedio - b.precioMedio)
                         .slice(0, 3)
                         .map((g, idx) => (

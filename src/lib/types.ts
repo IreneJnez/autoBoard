@@ -195,8 +195,8 @@ export interface Repostaje {
   id_coche: string;
   fecha: string;
   km_actual: number;
-  litros: number;
-  precio_litro: number;
+  litros: number | null;
+  precio_litro: number | null;
   costo_sin_descuento: number;
   descuento: number;
   costo_real: number;
