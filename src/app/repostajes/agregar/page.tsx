@@ -88,30 +88,49 @@ export default function AgregarRepostajePage() {
       nota: formData.nota || null
     };
 
-    const { error } = await supabase
+    const { error: repostajeError } = await supabase
       .from("repostajes")
       .insert(nuevoRepostaje);
 
+    if (repostajeError) {
+      setIsSaving(false);
+      alert("Error al guardar repostaje: " + repostajeError.message);
+      return;
+    }
+
+    // Insertar también en kilometraje automáticamente
+    const nuevoKilometraje = {
+      id_coche: formData.id_coche,
+      fecha: formData.fecha,
+      km: parseFloat(formData.km_actual),
+      nota: `Repostaje ${formData.gasolinera ? `en ${formData.gasolinera}` : ''} ${formData.litros ? `(${formData.litros}L)` : ''}`.trim()
+    };
+
+    const { error: kmError } = await supabase
+      .from("coche_kilometrajes")
+      .insert(nuevoKilometraje);
+
     setIsSaving(false);
 
-    if (error) {
-      alert("Error al guardar repostaje: " + error.message);
+    if (kmError) {
+      console.error("Error al registrar kilometraje:", kmError);
+      // No mostramos error al usuario, el repostaje sí se guardó
+    }
+
+    if (continuar) {
+      // Limpiar formulario y mantener en la misma página
+      resetForm();
+      // Mostrar mensaje de éxito temporal
+      const mensaje = document.createElement('div');
+      mensaje.className = 'fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50 animate-fade-in';
+      mensaje.textContent = '✓ Repostaje y kilometraje guardados correctamente';
+      document.body.appendChild(mensaje);
+      setTimeout(() => {
+        mensaje.remove();
+      }, 3000);
     } else {
-      if (continuar) {
-        // Limpiar formulario y mantener en la misma página
-        resetForm();
-        // Mostrar mensaje de éxito temporal
-        const mensaje = document.createElement('div');
-        mensaje.className = 'fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50 animate-fade-in';
-        mensaje.textContent = '✓ Repostaje guardado correctamente';
-        document.body.appendChild(mensaje);
-        setTimeout(() => {
-          mensaje.remove();
-        }, 3000);
-      } else {
-        // Volver a la lista
-        router.push('/repostajes');
-      }
+      // Volver a la lista
+      router.push('/repostajes');
     }
   };
 
@@ -156,21 +175,29 @@ export default function AgregarRepostajePage() {
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
-        <div className="mb-8">
+        <div className="mb-8 flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900">Agregar Repostaje</h1>
+            <p className="text-gray-600 mt-2">Registra un nuevo repostaje de combustible</p>
+          </div>
           <Link
             href="/repostajes"
-            className="inline-flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors mb-4"
+            className="text-sm text-blue-600 hover:text-blue-700 font-medium"
           >
-            <ArrowLeftIcon className="h-5 w-5" />
-            Volver a Repostajes
+            ← Volver a lista
           </Link>
-          <h1 className="text-3xl font-bold text-gray-900">Agregar Repostaje</h1>
-          <p className="text-gray-600 mt-2">Registra un nuevo repostaje de combustible</p>
         </div>
 
         {/* Form */}
         <div className="bg-white rounded-lg shadow border border-gray-100">
           <form onSubmit={(e) => handleSubmit(e, false)} className="p-6 space-y-4">
+            {/* Info automática */}
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
+              <p className="text-sm text-blue-800">
+                <strong>ℹ️ Nota:</strong> Al guardar el repostaje, se registrará automáticamente el kilometraje en la sección de Kilometraje.
+              </p>
+            </div>
+
             {/* Coche y Fecha */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>

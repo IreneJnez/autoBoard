@@ -1,14 +1,21 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
+import ConfirmDialog from "@/components/ConfirmDialog";
 import { 
   ArrowLeftIcon, 
   PlusIcon, 
   PencilIcon, 
   TrashIcon,
   WrenchIcon,
-  DocumentArrowUpIcon
+  DocumentArrowUpIcon,
+  ChartBarIcon,
+  CalendarIcon,
+  TruckIcon,
+  ExclamationTriangleIcon,
+  FunnelIcon,
+  XMarkIcon
 } from "@heroicons/react/24/outline";
 
 import { supabase } from "@/lib/supabase";
@@ -22,6 +29,12 @@ export default function KilometrajeCochePage() {
   const [showForm, setShowForm] = useState(false);
   const [showImporter, setShowImporter] = useState(false);
   const [editingKilometraje, setEditingKilometraje] = useState<CocheKilometraje | null>(null);
+  const [deleteConfirm, setDeleteConfirm] = useState<{ show: boolean; id: string; nombre: string }>({ show: false, id: '', nombre: '' });
+  const [filtros, setFiltros] = useState({
+    id_coche: "",
+    fecha_desde: "",
+    fecha_hasta: ""
+  });
   const [formData, setFormData] = useState({
     id_coche: "",
     fecha: new Date().toISOString().split('T')[0],
@@ -42,11 +55,6 @@ export default function KilometrajeCochePage() {
   
       setCoches(cochesData || []);
       setKilometrajes(kilometrajesData || []);
-      
-      // Si solo hay un coche, seleccionarlo automáticamente
-      if (cochesData && cochesData.length === 1 && !formData.id_coche) {
-        setFormData(prev => ({ ...prev, id_coche: cochesData[0].id }));
-      }
       
       setIsLoading(false);
     };
@@ -73,6 +81,7 @@ export default function KilometrajeCochePage() {
     };
 
     fetchUltimoKm();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [formData.id_coche]);
   
   const handleSubmit = async (e: React.FormEvent) => {
@@ -100,9 +109,16 @@ export default function KilometrajeCochePage() {
     }
   
     if (error) {
-      alert("Error al guardar kilometraje");
+      alert("Error al guardar kilometraje: " + error.message);
     } else {
-      location.reload(); // simple reload para actualizar
+      // Recargar datos
+      const { data: kilometrajesData } = await supabase
+        .from("coche_kilometrajes")
+        .select("*, coche:coches(*)")
+        .order("fecha", { ascending: false })
+        .order("km", { ascending: false });
+      setKilometrajes(kilometrajesData || []);
+      handleCancel();
     }
   };
 
@@ -117,15 +133,26 @@ export default function KilometrajeCochePage() {
     setShowForm(true);
   };
 
-  const handleDelete = async (id: string) => {
-    if (confirm("¿Estás seguro de que quieres eliminar este registro de kilometraje?")) {
-      const { error } = await supabase.from("coche_kilometrajes").delete().eq("id", id);
-      if (error) {
-        alert("Error al eliminar kilometraje");
-      } else {
-        location.reload();
-      }
+  const handleDeleteClick = (kilometraje: CocheKilometraje) => {
+    setDeleteConfirm({
+      show: true,
+      id: kilometraje.id,
+      nombre: `${kilometraje.km} km - ${new Date(kilometraje.fecha).toLocaleDateString('es-ES')}`
+    });
+  };
+
+  const handleDeleteConfirm = async () => {
+    const { error } = await supabase.from("coche_kilometrajes").delete().eq("id", deleteConfirm.id);
+    if (error) {
+      alert("Error al eliminar kilometraje: " + error.message);
+    } else {
+      setKilometrajes(kilometrajes.filter(k => k.id !== deleteConfirm.id));
     }
+    setDeleteConfirm({ show: false, id: '', nombre: '' });
+  };
+
+  const handleDeleteCancel = () => {
+    setDeleteConfirm({ show: false, id: '', nombre: '' });
   };
 
   const handleCancel = () => {
@@ -157,7 +184,12 @@ export default function KilometrajeCochePage() {
     }
 
     // Recargar datos
-    location.reload();
+    const { data: kilometrajesData } = await supabase
+      .from("coche_kilometrajes")
+      .select("*, coche:coches(*)")
+      .order("fecha", { ascending: false })
+      .order("km", { ascending: false });
+    setKilometrajes(kilometrajesData || []);
   };
 
   // Configuración de columnas para Excel
@@ -211,40 +243,209 @@ export default function KilometrajeCochePage() {
     }
   ];
 
+  // ========== FILTROS ==========
+  
+  const kilometrajesFiltrados = useMemo(() => {
+    return kilometrajes.filter(km => {
+      if (filtros.id_coche && km.id_coche !== filtros.id_coche) return false;
+      if (filtros.fecha_desde && km.fecha < filtros.fecha_desde) return false;
+      if (filtros.fecha_hasta && km.fecha > filtros.fecha_hasta) return false;
+      return true;
+    });
+  }, [kilometrajes, filtros]);
+
+  const hayFiltrosActivos = useMemo(() => {
+    return !!(filtros.id_coche || filtros.fecha_desde || filtros.fecha_hasta);
+  }, [filtros]);
+
+  const limpiarFiltros = () => {
+    setFiltros({ id_coche: "", fecha_desde: "", fecha_hasta: "" });
+  };
+
+  // ========== CÁLCULOS Y MÉTRICAS ==========
+
+  // Calcular indicadores por coche
+  const getIndicadoresPorCoche = (idCoche: string) => {
+    const kmsCoche = kilometrajes
+      .filter(k => k.id_coche === idCoche)
+      .sort((a, b) => new Date(a.fecha).getTime() - new Date(b.fecha).getTime());
+
+    if (kmsCoche.length < 2) return null;
+
+    const primerRegistro = kmsCoche[0];
+    const ultimoRegistro = kmsCoche[kmsCoche.length - 1];
+    
+    const kmRecorridos = ultimoRegistro.km - primerRegistro.km;
+    const diasTranscurridos = Math.ceil(
+      (new Date(ultimoRegistro.fecha).getTime() - new Date(primerRegistro.fecha).getTime()) / (1000 * 60 * 60 * 24)
+    );
+    
+    const kmPorDia = kmRecorridos / diasTranscurridos;
+    const kmPorMes = kmPorDia * 30;
+    const kmPorAño = kmPorDia * 365;
+
+    return {
+      kmRecorridos,
+      diasTranscurridos,
+      kmPorMes,
+      kmPorAño,
+      ultimoKm: ultimoRegistro.km,
+      fechaUltimo: ultimoRegistro.fecha
+    };
+  };
+
+  // Obtener datos para el gráfico
+  const getEvolucionKilometraje = () => {
+    const ordenados = [...kilometrajesFiltrados].sort((a, b) => 
+      new Date(a.fecha).getTime() - new Date(b.fecha).getTime()
+    );
+    
+    return ordenados.map(k => ({
+      fecha: k.fecha,
+      km: k.km,
+      cocheNombre: k.coche?.nombre || '',
+      fechaCorta: new Date(k.fecha).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' })
+    }));
+  };
+
+  // Calcular predicción futura
+  const getPrediccion = (idCoche: string, mesesFuturos: number = 6) => {
+    const indicadores = getIndicadoresPorCoche(idCoche);
+    if (!indicadores) return null;
+
+    const kmPredichos = indicadores.ultimoKm + (indicadores.kmPorMes * mesesFuturos);
+    const fechaPrediccion = new Date();
+    fechaPrediccion.setMonth(fechaPrediccion.getMonth() + mesesFuturos);
+
+    return {
+      kmPredichos,
+      fechaPrediccion,
+      kmPorMes: indicadores.kmPorMes
+    };
+  };
+
+  // Calcular km recorridos desde el anterior
+  const getKmRecorridos = (kilometraje: CocheKilometraje, index: number) => {
+    // Buscar el registro anterior del mismo coche
+    const registrosCoche = kilometrajesFiltrados
+      .filter(k => k.id_coche === kilometraje.id_coche)
+      .sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime());
+    
+    const indexCoche = registrosCoche.findIndex(k => k.id === kilometraje.id);
+    
+    if (indexCoche < registrosCoche.length - 1) {
+      const anterior = registrosCoche[indexCoche + 1];
+      return kilometraje.km - anterior.km;
+    }
+    
+    return null;
+  };
+
   const formatNumber = (num: number) => {
     return new Intl.NumberFormat('es-ES').format(num);
   };
 
+  // ========== COMPONENTE DE GRÁFICO ==========
+  
+  const LineChart = ({ data }: { data: { fecha: string; km: number; cocheNombre: string; fechaCorta: string }[] }) => {
+    if (data.length === 0) return null;
+
+    const padding = 40;
+    const width = 800;
+    const height = 300;
+    const chartWidth = width - padding * 2;
+    const chartHeight = height - padding * 2;
+
+    const kms = data.map(d => d.km);
+    const minKm = Math.min(...kms);
+    const maxKm = Math.max(...kms);
+    const rangoKm = maxKm - minKm || 1;
+
+    const points = data.map((d, i) => {
+      const x = padding + (i / (data.length - 1 || 1)) * chartWidth;
+      const y = padding + chartHeight - ((d.km - minKm) / rangoKm) * chartHeight;
+      return { x, y, ...d };
+    });
+
+    const pathData = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ');
+
+    const numLineas = 5;
+    const lineasHorizontales = Array.from({ length: numLineas }, (_, i) => {
+      const valor = minKm + (rangoKm * i) / (numLineas - 1);
+      const y = padding + chartHeight - ((valor - minKm) / rangoKm) * chartHeight;
+      return { valor, y };
+    });
+
+    return (
+      <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-full">
+        {/* Líneas de referencia */}
+        {lineasHorizontales.map((linea, i) => (
+          <g key={i}>
+            <line x1={padding} y1={linea.y} x2={width - padding} y2={linea.y} stroke="#e5e7eb" strokeWidth="1" />
+            <text x={padding - 5} y={linea.y} textAnchor="end" fontSize="10" fill="#6b7280" dominantBaseline="middle">
+              {Math.round(linea.valor).toLocaleString()} km
+            </text>
+          </g>
+        ))}
+
+        {/* Línea del gráfico */}
+        <path d={pathData} fill="none" stroke="url(#kmGradient)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+
+        {/* Área bajo la línea */}
+        <path
+          d={`${pathData} L ${points[points.length - 1].x} ${padding + chartHeight} L ${padding} ${padding + chartHeight} Z`}
+          fill="url(#kmAreaGradient)"
+          opacity="0.2"
+        />
+
+        {/* Puntos */}
+        {points.map((p, i) => (
+          <g key={i}>
+            <circle cx={p.x} cy={p.y} r="4" fill="white" stroke="#3b82f6" strokeWidth="2" />
+            {(data.length <= 10 || i % Math.ceil(data.length / 10) === 0) && (
+              <text x={p.x} y={height - padding + 15} textAnchor="middle" fontSize="10" fill="#6b7280">
+                {p.fechaCorta}
+              </text>
+            )}
+          </g>
+        ))}
+
+        {/* Gradientes */}
+        <defs>
+          <linearGradient id="kmGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#3b82f6" />
+            <stop offset="100%" stopColor="#6366f1" />
+          </linearGradient>
+          <linearGradient id="kmAreaGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#3b82f6" />
+            <stop offset="100%" stopColor="#6366f1" />
+          </linearGradient>
+        </defs>
+      </svg>
+    );
+  };
+
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
         <div className="mb-8">
-          <div className="flex items-center gap-4 mb-4">
-            <Link
-              href="/coches"
-              className="flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors"
-            >
-              <ArrowLeftIcon className="h-5 w-5" />
-              Volver a Gestión de Coches
-            </Link>
-          </div>
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">Kilometraje de Coches</h1>
-              <p className="text-gray-600 mt-2">Gestiona el kilometraje de tus vehículos</p>
+              <h1 className="text-3xl font-bold text-gray-900">Kilometraje</h1>
+              <p className="text-gray-600 mt-2">Registra y analiza el kilometraje de tus vehículos</p>
             </div>
             <div className="flex gap-2">
               <button
                 onClick={() => setShowImporter(!showImporter)}
-                className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2"
+                className="bg-gray-600 text-white px-4 py-2 rounded-lg hover:bg-gray-700 transition-colors flex items-center gap-2 shadow"
               >
                 <DocumentArrowUpIcon className="h-5 w-5" />
                 {showImporter ? "Ocultar Importador" : "Importar Excel"}
               </button>
               <button
                 onClick={() => setShowForm(true)}
-                className="bg-teal-600 text-white px-4 py-2 rounded-lg hover:bg-teal-700 transition-colors flex items-center gap-2"
+                className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-6 py-3 rounded-lg hover:from-blue-700 hover:to-indigo-700 transition-all duration-200 flex items-center gap-2 shadow-lg hover:shadow-xl"
               >
                 <PlusIcon className="h-5 w-5" />
                 Agregar Kilometraje
@@ -266,16 +467,85 @@ export default function KilometrajeCochePage() {
           </div>
         )}
 
-        {/* Form */}
+        {/* Indicadores por Coche */}
+        {kilometrajes.length > 0 && (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+            {coches.map(coche => {
+              const indicadores = getIndicadoresPorCoche(coche.id);
+              if (!indicadores) return null;
+
+              return (
+                <div key={coche.id} className="bg-white rounded-lg shadow border border-gray-100 p-5">
+                  <div className="flex items-center gap-3 mb-4">
+                    <div className="bg-blue-100 p-2 rounded-lg">
+                      <TruckIcon className="h-6 w-6 text-blue-600" />
+                    </div>
+                    <div>
+                      <h3 className="font-semibold text-gray-900">{coche.nombre}</h3>
+                      <p className="text-xs text-gray-500">
+                        {coche.marca} {coche.modelo}
+                      </p>
+                    </div>
+                  </div>
+                  
+                  <div className="space-y-2 text-sm">
+                    <div className="flex justify-between items-center">
+                      <span className="text-gray-600">Último registro:</span>
+                      <span className="font-semibold text-gray-900">{formatNumber(indicadores.ultimoKm)} km</span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-gray-600">Promedio mensual:</span>
+                      <span className="font-semibold text-blue-600">{formatNumber(Math.round(indicadores.kmPorMes))} km/mes</span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-gray-600">Promedio anual:</span>
+                      <span className="font-semibold text-indigo-600">{formatNumber(Math.round(indicadores.kmPorAño))} km/año</span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-gray-600">Km recorridos:</span>
+                      <span className="font-semibold text-green-600">{formatNumber(indicadores.kmRecorridos)} km</span>
+                    </div>
+                  </div>
+
+                  {/* Predicción a 6 meses */}
+                  {(() => {
+                    const prediccion = getPrediccion(coche.id, 6);
+                    return prediccion && (
+                      <div className="mt-4 pt-4 border-t border-gray-200">
+                        <div className="text-xs text-gray-600 mb-1">Predicción a 6 meses:</div>
+                        <div className="text-lg font-bold text-purple-600">
+                          {formatNumber(Math.round(prediccion.kmPredichos))} km
+                        </div>
+                        <div className="text-xs text-gray-500">
+                          {prediccion.fechaPrediccion.toLocaleDateString('es-ES', { month: 'short', year: 'numeric' })}
+                        </div>
+                      </div>
+                    );
+                  })()}
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Form Modal */}
         {showForm && (
-          <div className="bg-white rounded-lg shadow p-6 mb-8">
-            <h2 className="text-xl font-semibold mb-4">
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+            <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+              <div className="p-6 border-b border-gray-200">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-xl font-semibold text-gray-900">
               {editingKilometraje ? "Editar Kilometraje" : "Agregar Kilometraje"}
             </h2>
+                  <button onClick={handleCancel} className="text-gray-400 hover:text-gray-600 transition-colors">
+                    <XMarkIcon className="h-6 w-6" />
+                  </button>
+                </div>
+              </div>
             
             {/* Último km registrado */}
-            {ultimoKm && (
-              <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-md">
+              {ultimoKm && !editingKilometraje && (
+                <div className="mx-6 mt-6 p-3 bg-blue-50 border border-blue-200 rounded-lg">
                 <div className="flex items-center gap-2 text-blue-800">
                   <WrenchIcon className="h-5 w-5" />
                   <span className="font-medium">Último km registrado: {formatNumber(ultimoKm)} km</span>
@@ -283,20 +553,20 @@ export default function KilometrajeCochePage() {
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+              <form onSubmit={handleSubmit} className="p-6 space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="id_coche" className="block text-sm font-medium text-gray-700 mb-1">
-                    Coche *
+                    <label htmlFor="id_coche" className="block text-sm font-medium text-gray-700 mb-2">
+                      Vehículo *
                   </label>
                   <select
                     id="id_coche"
                     value={formData.id_coche}
                     onChange={(e) => setFormData({ ...formData, id_coche: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500"
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
                     required
                   >
-                    <option value="">Seleccionar coche</option>
+                      <option value="">Seleccionar vehículo</option>
                     {coches.map((coche) => (
                       <option key={coche.id} value={coche.id}>
                         {coche.nombre} {coche.marca && coche.modelo ? `(${coche.marca} ${coche.modelo})` : ''}
@@ -306,7 +576,7 @@ export default function KilometrajeCochePage() {
                 </div>
 
                 <div>
-                  <label htmlFor="fecha" className="block text-sm font-medium text-gray-700 mb-1">
+                    <label htmlFor="fecha" className="block text-sm font-medium text-gray-700 mb-2">
                     Fecha *
                   </label>
                   <input
@@ -314,7 +584,7 @@ export default function KilometrajeCochePage() {
                     id="fecha"
                     value={formData.fecha}
                     onChange={(e) => setFormData({ ...formData, fecha: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500"
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
                     required
                   />
                 </div>
@@ -322,7 +592,7 @@ export default function KilometrajeCochePage() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="km" className="block text-sm font-medium text-gray-700 mb-1">
+                    <label htmlFor="km" className="block text-sm font-medium text-gray-700 mb-2">
                     Kilometraje *
                   </label>
                   <input
@@ -330,14 +600,15 @@ export default function KilometrajeCochePage() {
                     id="km"
                     value={formData.km}
                     onChange={(e) => setFormData({ ...formData, km: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500"
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
                     min="0"
+                      placeholder="150000"
                     required
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="nota" className="block text-sm font-medium text-gray-700 mb-1">
+                    <label htmlFor="nota" className="block text-sm font-medium text-gray-700 mb-2">
                     Nota (opcional)
                   </label>
                   <input
@@ -345,53 +616,158 @@ export default function KilometrajeCochePage() {
                     id="nota"
                     value={formData.nota}
                     onChange={(e) => setFormData({ ...formData, nota: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500"
-                    placeholder="Nota sobre el kilometraje..."
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                      placeholder="Ej: Viaje a Madrid, Revisión..."
                   />
                 </div>
               </div>
 
-              <div className="flex gap-3">
+                <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
+                  <button
+                    type="button"
+                    onClick={handleCancel}
+                    className="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors font-medium min-w-[140px]"
+                  >
+                    Cancelar
+                  </button>
                 <button
                   type="submit"
-                  className="bg-teal-600 text-white px-4 py-2 rounded-md hover:bg-teal-700 transition-colors"
+                    className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-6 py-3 rounded-lg hover:from-blue-700 hover:to-indigo-700 transition-all duration-200 font-medium min-w-[140px]"
                 >
                   {editingKilometraje ? "Actualizar" : "Guardar"}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
+
+        {/* Filtros */}
+        {kilometrajes.length > 0 && (
+          <div className="bg-white rounded-lg shadow border border-gray-100 p-6 mb-6">
+            <div className="flex items-center gap-2 mb-4">
+              <FunnelIcon className="h-5 w-5 text-gray-600" />
+              <h3 className="text-base font-semibold text-gray-900">Filtros</h3>
+              {hayFiltrosActivos && (
+                <button onClick={limpiarFiltros} className="ml-auto text-sm text-blue-600 hover:text-blue-700 font-medium">
+                  Limpiar filtros
                 </button>
-                <button
-                  type="button"
-                  onClick={handleCancel}
-                  className="bg-gray-300 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-400 transition-colors"
+              )}
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label htmlFor="filtro_coche" className="block text-sm font-medium text-gray-700 mb-2">
+                  Vehículo
+                </label>
+                <select
+                  id="filtro_coche"
+                  value={filtros.id_coche}
+                  onChange={(e) => setFiltros({ ...filtros, id_coche: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-sm"
                 >
-                  Cancelar
-                </button>
+                  <option value="">Todos los vehículos</option>
+                  {coches.map((coche) => (
+                    <option key={coche.id} value={coche.id}>
+                      {coche.nombre}
+                    </option>
+                  ))}
+                </select>
               </div>
-            </form>
+
+              <div>
+                <label htmlFor="filtro_fecha_desde" className="block text-sm font-medium text-gray-700 mb-2">
+                  Fecha Desde
+                </label>
+                <input
+                  type="date"
+                  id="filtro_fecha_desde"
+                  value={filtros.fecha_desde}
+                  onChange={(e) => setFiltros({ ...filtros, fecha_desde: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-sm"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="filtro_fecha_hasta" className="block text-sm font-medium text-gray-700 mb-2">
+                  Fecha Hasta
+                </label>
+                <input
+                  type="date"
+                  id="filtro_fecha_hasta"
+                  value={filtros.fecha_hasta}
+                  onChange={(e) => setFiltros({ ...filtros, fecha_hasta: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-sm"
+                />
+              </div>
+            </div>
+
+            {hayFiltrosActivos && (
+              <div className="mt-4 text-sm text-gray-600">
+                Mostrando {kilometrajesFiltrados.length} de {kilometrajes.length} registros
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Gráfico de Evolución */}
+        {getEvolucionKilometraje().length > 0 && (
+          <div className="bg-white rounded-lg shadow border border-gray-100 p-6 mb-6">
+            <h3 className="text-base font-semibold text-gray-900 mb-4 flex items-center gap-2">
+              <ChartBarIcon className="h-5 w-5 text-blue-600" />
+              Evolución del Kilometraje
+            </h3>
+            <div className="w-full h-80">
+              <LineChart data={getEvolucionKilometraje()} />
+            </div>
           </div>
         )}
 
         {/* List */}
-        <div className="bg-white rounded-lg shadow">
-          <div className="px-6 py-4 border-b border-gray-200">
-            <h3 className="text-lg font-medium text-gray-900">Lista de Kilometrajes</h3>
+        <div className="bg-white rounded-lg shadow border border-gray-100">
+          <div className="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+            <h3 className="text-lg font-semibold text-gray-900">Historial de Kilometraje</h3>
+            {kilometrajes.length > 0 && (
+              <span className="text-sm text-gray-500">
+                {hayFiltrosActivos 
+                  ? `${kilometrajesFiltrados.length} de ${kilometrajes.length} ${kilometrajes.length === 1 ? 'registro' : 'registros'}`
+                  : `${kilometrajes.length} ${kilometrajes.length === 1 ? 'registro' : 'registros'} total${kilometrajes.length !== 1 ? 'es' : ''}`
+                }
+              </span>
+            )}
           </div>
           {isLoading ? (
-            <div className="p-6 text-center text-gray-500">Cargando...</div>
+            <div className="p-8 text-center">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
+              <p className="mt-2 text-gray-600">Cargando kilometrajes...</p>
+            </div>
           ) : kilometrajes.length === 0 ? (
             <div className="p-12 text-center">
-              <WrenchIcon className="mx-auto h-12 w-12 text-gray-400" />
-              <h3 className="mt-2 text-sm font-medium text-gray-900">No hay registros de kilometraje</h3>
-              <p className="mt-1 text-sm text-gray-500">
+              <WrenchIcon className="mx-auto h-16 w-16 text-gray-300 mb-4" />
+              <h3 className="text-lg font-medium text-gray-900 mb-2">No hay registros de kilometraje</h3>
+              <p className="text-gray-500 mb-6">
                 Comienza agregando el primer registro de kilometraje.
               </p>
-              <div className="mt-6">
                 <button
                   onClick={() => setShowForm(true)}
-                  className="bg-teal-600 text-white px-4 py-2 rounded-md hover:bg-teal-700 transition-colors"
+                className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-6 py-3 rounded-lg hover:from-blue-700 hover:to-indigo-700 transition-all duration-200 inline-flex items-center gap-2"
                 >
+                <PlusIcon className="h-5 w-5" />
                   Agregar Kilometraje
                 </button>
               </div>
+          ) : kilometrajesFiltrados.length === 0 ? (
+            <div className="p-12 text-center">
+              <FunnelIcon className="mx-auto h-16 w-16 text-gray-300 mb-4" />
+              <h3 className="text-lg font-medium text-gray-900 mb-2">No se encontraron resultados</h3>
+              <p className="text-gray-500 mb-6">No hay registros que coincidan con los filtros seleccionados.</p>
+              <button
+                onClick={limpiarFiltros}
+                className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-6 py-3 rounded-lg hover:from-blue-700 hover:to-indigo-700 transition-all duration-200 inline-flex items-center gap-2"
+              >
+                <XMarkIcon className="h-5 w-5" />
+                Limpiar Filtros
+              </button>
             </div>
           ) : (
             <div className="overflow-x-auto">
@@ -399,13 +775,16 @@ export default function KilometrajeCochePage() {
                 <thead className="bg-gray-50">
                   <tr>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Coche
+                      Vehículo
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Fecha
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Kilometraje
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Km Recorridos
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Nota
@@ -416,17 +795,17 @@ export default function KilometrajeCochePage() {
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
-                  {kilometrajes.map((kilometraje) => (
-                    <tr key={kilometraje.id} className="hover:bg-gray-50">
+                  {kilometrajesFiltrados.map((kilometraje, index) => {
+                    const kmRecorridos = getKmRecorridos(kilometraje, index);
+                    return (
+                      <tr key={kilometraje.id} className="hover:bg-gray-50 transition-colors">
                       <td className="px-6 py-4 text-sm text-gray-900">
-                        <div>
                           <div className="font-medium">{kilometraje.coche?.nombre}</div>
                           {kilometraje.coche?.marca && kilometraje.coche?.modelo && (
                             <div className="text-xs text-gray-500">
                               {kilometraje.coche.marca} {kilometraje.coche.modelo}
                             </div>
                           )}
-                        </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                         {new Date(kilometraje.fecha).toLocaleDateString('es-ES')}
@@ -434,6 +813,15 @@ export default function KilometrajeCochePage() {
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                         {formatNumber(kilometraje.km)} km
                       </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                          {kmRecorridos !== null ? (
+                            <span className={`font-semibold ${kmRecorridos > 0 ? 'text-green-600' : 'text-gray-400'}`}>
+                              {kmRecorridos > 0 ? '+' : ''}{formatNumber(kmRecorridos)} km
+                            </span>
+                          ) : (
+                            <span className="text-gray-400">-</span>
+                          )}
+                        </td>
                       <td className="px-6 py-4 text-sm text-gray-900">
                         {kilometraje.nota || "-"}
                       </td>
@@ -441,39 +829,40 @@ export default function KilometrajeCochePage() {
                         <div className="flex justify-end gap-2">
                           <button
                             onClick={() => handleEdit(kilometraje)}
-                            className="text-blue-600 hover:text-blue-900"
+                              className="text-blue-600 hover:text-blue-900 p-1 rounded hover:bg-blue-50 transition-colors"
+                              title="Editar"
                           >
                             <PencilIcon className="h-4 w-4" />
                           </button>
-                          <button
-                            onClick={() => handleDelete(kilometraje.id)}
-                            className="text-red-600 hover:text-red-900"
-                          >
-                            <TrashIcon className="h-4 w-4" />
-                          </button>
+                            <button
+                              onClick={() => handleDeleteClick(kilometraje)}
+                              className="text-red-600 hover:text-red-900 p-1 rounded hover:bg-red-50 transition-colors"
+                              title="Eliminar"
+                            >
+                              <TrashIcon className="h-4 w-4" />
+                            </button>
                         </div>
                       </td>
                     </tr>
-                  ))}
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
           )}
         </div>
 
-        {/* Info about mileage */}
-        <div className="mt-8 bg-teal-50 border border-teal-200 rounded-lg p-6">
-          <h3 className="text-lg font-medium text-teal-900 mb-2">¿Por qué registrar el kilometraje?</h3>
-          <p className="text-sm text-teal-800 mb-3">
-            Registrar el kilometraje de tus vehículos te ayuda a:
-          </p>
-          <ul className="text-sm text-teal-800 space-y-1">
-            <li><strong>Mantenimiento preventivo:</strong> Programar revisiones según los km</li>
-            <li><strong>Control de gastos:</strong> Calcular el coste por km</li>
-            <li><strong>Valoración del vehículo:</strong> Mantener un historial completo</li>
-            <li><strong>Planificación:</strong> Anticipar gastos de mantenimiento</li>
-          </ul>
-        </div>
+        {/* Diálogo de Confirmación */}
+        <ConfirmDialog
+          isOpen={deleteConfirm.show}
+          title="Eliminar Registro de Kilometraje"
+          message={`¿Estás seguro de que quieres eliminar el registro de ${deleteConfirm.nombre}? Esta acción no se puede deshacer.`}
+          confirmText="Sí, eliminar"
+          cancelText="Cancelar"
+          onConfirm={handleDeleteConfirm}
+          onCancel={handleDeleteCancel}
+          type="danger"
+        />
       </div>
     </div>
   );

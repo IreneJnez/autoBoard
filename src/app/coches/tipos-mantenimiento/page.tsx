@@ -1,7 +1,9 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
+import ConfirmDialog from "@/components/ConfirmDialog";
 import { 
   ArrowLeftIcon, 
   PlusIcon, 
@@ -18,12 +20,21 @@ import ExcelImporter from "@/components/ExcelImporter";
 import MaintenanceLoader from "@/components/MaintenanceLoader";
 
 export default function TiposMantenimientoPage() {
+  const router = useRouter();
   const [tiposMantenimiento, setTiposMantenimiento] = useState<TipoMantenimientoCoche[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+
+  // Redirigir en producción
+  useEffect(() => {
+    if (process.env.NODE_ENV === 'production') {
+      router.replace('/');
+    }
+  }, [router]);
   const [showForm, setShowForm] = useState(false);
   const [showImporter, setShowImporter] = useState(false);
   const [showMaintenanceLoader, setShowMaintenanceLoader] = useState(false);
   const [editingTipo, setEditingTipo] = useState<TipoMantenimientoCoche | null>(null);
+  const [deleteConfirm, setDeleteConfirm] = useState<{ show: boolean; id: string; nombre: string }>({ show: false, id: '', nombre: '' });
   const [formData, setFormData] = useState({
     nombre: "",
     descripcion: "",
@@ -98,15 +109,26 @@ export default function TiposMantenimientoPage() {
     setShowForm(true);
   };
 
-  const handleDelete = async (id: string) => {
-    if (confirm("¿Estás seguro de que quieres eliminar este tipo de mantenimiento?")) {
-      const { error } = await supabase.from("tipos_mantenimiento_coche").delete().eq("id", id);
-      if (error) {
-        alert("Error al eliminar tipo de mantenimiento");
-      } else {
-        location.reload();
-      }
+  const handleDeleteClick = (tipo: TipoMantenimientoCoche) => {
+    setDeleteConfirm({
+      show: true,
+      id: tipo.id,
+      nombre: tipo.nombre
+    });
+  };
+
+  const handleDeleteConfirm = async () => {
+    const { error } = await supabase.from("tipos_mantenimiento_coche").delete().eq("id", deleteConfirm.id);
+    if (error) {
+      alert("Error al eliminar tipo de mantenimiento: " + error.message);
+    } else {
+      setTiposMantenimiento(tiposMantenimiento.filter(t => t.id !== deleteConfirm.id));
     }
+    setDeleteConfirm({ show: false, id: '', nombre: '' });
+  };
+
+  const handleDeleteCancel = () => {
+    setDeleteConfirm({ show: false, id: '', nombre: '' });
   };
 
   const handleCancel = () => {
@@ -476,7 +498,7 @@ export default function TiposMantenimientoPage() {
                             <PencilIcon className="h-4 w-4" />
                           </button>
                           <button
-                            onClick={() => handleDelete(tipo.id)}
+                            onClick={() => handleDeleteClick(tipo)}
                             className="text-red-600 hover:text-red-900"
                           >
                             <TrashIcon className="h-4 w-4" />
@@ -505,6 +527,18 @@ export default function TiposMantenimientoPage() {
           </ul>
         </div>
       </div>
+
+      {/* Diálogo de Confirmación */}
+      <ConfirmDialog
+        isOpen={deleteConfirm.show}
+        title="Eliminar Tipo de Mantenimiento"
+        message={`¿Estás seguro de que quieres eliminar el tipo de mantenimiento "${deleteConfirm.nombre}"?\n\nSe eliminarán también todos los eventos de mantenimiento asociados. Esta acción no se puede deshacer.`}
+        confirmText="Sí, eliminar"
+        cancelText="Cancelar"
+        onConfirm={handleDeleteConfirm}
+        onCancel={handleDeleteCancel}
+        type="danger"
+      />
 
       {/* Maintenance Loader Modal */}
       {showMaintenanceLoader && (

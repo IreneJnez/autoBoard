@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo, useCallback } from "react";
 import Link from "next/link";
+import ConfirmDialog from "@/components/ConfirmDialog";
 import { 
   ArrowLeftIcon, 
   PlusIcon, 
@@ -23,6 +24,7 @@ export default function RepostajesPage() {
   const [coches, setCoches] = useState<Coche[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [editingRepostaje, setEditingRepostaje] = useState<Repostaje | null>(null);
+  const [deleteConfirm, setDeleteConfirm] = useState<{ show: boolean; id: string; info: string }>({ show: false, id: '', info: '' });
   const [paginaActual, setPaginaActual] = useState(1);
   const itemsPorPagina = 10;
   const [filtros, setFiltros] = useState({
@@ -190,23 +192,66 @@ export default function RepostajesPage() {
       nota: formData.nota || null
     };
 
-    let error;
     if (editingRepostaje) {
+      // Actualizar repostaje existente
       const { error: updateError } = await supabase
         .from("repostajes")
         .update(nuevoRepostaje)
         .eq("id", editingRepostaje.id);
-      error = updateError;
+
+      if (updateError) {
+        alert("Error al actualizar repostaje: " + updateError.message);
+        return;
+      }
+
+      // Si cambió el kilometraje, actualizar también en kilometrajes
+      if (nuevoRepostaje.km_actual !== editingRepostaje.km_actual) {
+        // Buscar si existe un registro de kilometraje del mismo día y coche
+        const { data: kmExistente } = await supabase
+          .from("coche_kilometrajes")
+          .select("id")
+          .eq("id_coche", nuevoRepostaje.id_coche)
+          .eq("fecha", nuevoRepostaje.fecha)
+          .eq("km", editingRepostaje.km_actual)
+          .single();
+
+        if (kmExistente) {
+          // Actualizar el registro existente
+          await supabase
+            .from("coche_kilometrajes")
+            .update({ km: nuevoRepostaje.km_actual })
+            .eq("id", kmExistente.id);
+        }
+      }
     } else {
+      // Insertar nuevo repostaje
       const { error: insertError } = await supabase
         .from("repostajes")
         .insert(nuevoRepostaje);
-      error = insertError;
+
+      if (insertError) {
+        alert("Error al guardar repostaje: " + insertError.message);
+        return;
+      }
+
+      // Insertar también en kilometraje automáticamente
+      const nuevoKilometraje = {
+        id_coche: nuevoRepostaje.id_coche,
+        fecha: nuevoRepostaje.fecha,
+        km: nuevoRepostaje.km_actual,
+        nota: `Repostaje ${formData.gasolinera ? `en ${formData.gasolinera}` : ''} ${formData.litros ? `(${formData.litros}L)` : ''}`.trim()
+      };
+
+      const { error: kmError } = await supabase
+        .from("coche_kilometrajes")
+        .insert(nuevoKilometraje);
+
+      if (kmError) {
+        console.error("Error al registrar kilometraje:", kmError);
+        // No mostramos error al usuario, el repostaje sí se guardó
+      }
     }
 
-    if (error) {
-      alert("Error al guardar repostaje: " + error.message);
-    } else {
       // Recargar datos
       const { data: repostajesData } = await supabase
         .from("repostajes")
@@ -215,7 +260,6 @@ export default function RepostajesPage() {
       
       setRepostajes(repostajesData || []);
       handleCancel();
-    }
   };
 
   const handleEdit = (repostaje: Repostaje) => {
@@ -236,16 +280,28 @@ export default function RepostajesPage() {
     });
   };
 
-  const handleDelete = async (id: string) => {
-    if (confirm("¿Estás seguro de que quieres eliminar este repostaje?")) {
-      const { error } = await supabase.from("repostajes").delete().eq("id", id);
-      if (error) {
-        alert("Error al eliminar repostaje: " + error.message);
-      } else {
-        const nuevosRepostajes = repostajes.filter(r => r.id !== id);
-        setRepostajes(nuevosRepostajes);
-      }
+  const handleDeleteClick = (repostaje: Repostaje) => {
+    const info = `${new Date(repostaje.fecha).toLocaleDateString('es-ES')} - ${repostaje.gasolinera || 'Sin gasolinera'} - ${formatCurrency(repostaje.costo_real)}`;
+    setDeleteConfirm({
+      show: true,
+      id: repostaje.id,
+      info
+    });
+  };
+
+  const handleDeleteConfirm = async () => {
+    const { error } = await supabase.from("repostajes").delete().eq("id", deleteConfirm.id);
+    if (error) {
+      alert("Error al eliminar repostaje: " + error.message);
+    } else {
+      const nuevosRepostajes = repostajes.filter(r => r.id !== deleteConfirm.id);
+      setRepostajes(nuevosRepostajes);
     }
+    setDeleteConfirm({ show: false, id: '', info: '' });
+  };
+
+  const handleDeleteCancel = () => {
+    setDeleteConfirm({ show: false, id: '', info: '' });
   };
 
   const handleCancel = () => {
@@ -702,15 +758,6 @@ export default function RepostajesPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
         <div className="mb-8">
-          <div className="flex items-center gap-4 mb-6">
-            <Link
-              href="/"
-              className="flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors"
-            >
-              <ArrowLeftIcon className="h-5 w-5" />
-              Volver al Dashboard
-            </Link>
-          </div>
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-3xl font-bold text-gray-900">Repostajes</h1>
@@ -1283,13 +1330,13 @@ export default function RepostajesPage() {
                             >
                               <PencilIcon className="h-4 w-4" />
                             </button>
-                            <button
-                              onClick={() => handleDelete(repostaje.id)}
-                              className="text-red-600 hover:text-red-900 p-1 rounded hover:bg-red-50 transition-colors"
-                              title="Eliminar"
-                            >
-                              <TrashIcon className="h-4 w-4" />
-                            </button>
+                              <button
+                                onClick={() => handleDeleteClick(repostaje)}
+                                className="text-red-600 hover:text-red-900 p-1 rounded hover:bg-red-50 transition-colors"
+                                title="Eliminar"
+                              >
+                                <TrashIcon className="h-4 w-4" />
+                              </button>
                           </div>
                         </td>
                       </tr>
@@ -1607,6 +1654,17 @@ export default function RepostajesPage() {
           </div>
         )}
 
+        {/* Diálogo de Confirmación */}
+        <ConfirmDialog
+          isOpen={deleteConfirm.show}
+          title="Eliminar Repostaje"
+          message={`¿Estás seguro de que quieres eliminar este repostaje? ${deleteConfirm.info}\n\nEsta acción no se puede deshacer.`}
+          confirmText="Sí, eliminar"
+          cancelText="Cancelar"
+          onConfirm={handleDeleteConfirm}
+          onCancel={handleDeleteCancel}
+          type="danger"
+        />
       </div>
     </div>
   );

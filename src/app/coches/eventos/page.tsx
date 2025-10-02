@@ -1,7 +1,9 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
+import ConfirmDialog from "@/components/ConfirmDialog";
 import { 
   ArrowLeftIcon, 
   PlusIcon, 
@@ -17,13 +19,22 @@ import { Coche, EventoCoche, TipoMantenimientoCoche } from "@/lib/types";
 import ExcelImporter from "@/components/ExcelImporter";
 
 export default function EventosCochePage() {
+  const router = useRouter();
   const [eventos, setEventos] = useState<EventoCoche[]>([]);
   const [coches, setCoches] = useState<Coche[]>([]);
   const [tiposMantenimiento, setTiposMantenimiento] = useState<TipoMantenimientoCoche[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+
+  // Redirigir en producción
+  useEffect(() => {
+    if (process.env.NODE_ENV === 'production') {
+      router.replace('/');
+    }
+  }, [router]);
   const [showForm, setShowForm] = useState(false);
   const [showImporter, setShowImporter] = useState(false);
   const [editingEvento, setEditingEvento] = useState<EventoCoche | null>(null);
+  const [deleteConfirm, setDeleteConfirm] = useState<{ show: boolean; id: string; info: string }>({ show: false, id: '', info: '' });
   const [formData, setFormData] = useState({
     id_coche: "",
     tipo_evento: "mantenimiento" as "mantenimiento" | "reparacion",
@@ -152,15 +163,30 @@ export default function EventosCochePage() {
     setShowForm(true);
   };
 
-  const handleDelete = async (id: string) => {
-    if (confirm("¿Estás seguro de que quieres eliminar este evento?")) {
-      const { error } = await supabase.from("eventos_coche").delete().eq("id", id);
-      if (error) {
-        alert("Error al eliminar evento");
-      } else {
-        location.reload();
-      }
+  const handleDeleteClick = (evento: EventoCoche) => {
+    const tipo = evento.tipo_evento === 'mantenimiento' ? 'Mantenimiento' : 'Reparación';
+    const descripcion = evento.tipo_evento === 'mantenimiento' 
+      ? evento.tipo_mantenimiento?.nombre || '-'
+      : evento.notas || '-';
+    setDeleteConfirm({
+      show: true,
+      id: evento.id,
+      info: `${tipo}: ${descripcion} - ${evento.coche?.nombre}`
+    });
+  };
+
+  const handleDeleteConfirm = async () => {
+    const { error } = await supabase.from("eventos_coche").delete().eq("id", deleteConfirm.id);
+    if (error) {
+      alert("Error al eliminar evento: " + error.message);
+    } else {
+      setEventos(eventos.filter(e => e.id !== deleteConfirm.id));
     }
+    setDeleteConfirm({ show: false, id: '', info: '' });
+  };
+
+  const handleDeleteCancel = () => {
+    setDeleteConfirm({ show: false, id: '', info: '' });
   };
 
   const handleCancel = () => {
@@ -804,7 +830,7 @@ export default function EventosCochePage() {
                             <PencilIcon className="h-4 w-4" />
                           </button>
                           <button
-                            onClick={() => handleDelete(evento.id)}
+                            onClick={() => handleDeleteClick(evento)}
                             className="text-red-600 hover:text-red-900"
                           >
                             <TrashIcon className="h-4 w-4" />
@@ -832,6 +858,18 @@ export default function EventosCochePage() {
             <li><strong>Costes:</strong> Registro de gastos asociados a cada evento</li>
           </ul>
         </div>
+
+        {/* Diálogo de Confirmación */}
+        <ConfirmDialog
+          isOpen={deleteConfirm.show}
+          title="Eliminar Evento"
+          message={`¿Estás seguro de que quieres eliminar este evento?\n\n${deleteConfirm.info}\n\nEsta acción no se puede deshacer.`}
+          confirmText="Sí, eliminar"
+          cancelText="Cancelar"
+          onConfirm={handleDeleteConfirm}
+          onCancel={handleDeleteCancel}
+          type="danger"
+        />
       </div>
     </div>
   );

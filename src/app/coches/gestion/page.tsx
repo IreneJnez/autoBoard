@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import ConfirmDialog from "@/components/ConfirmDialog";
 import { 
   ArrowLeftIcon, 
   PlusIcon, 
@@ -19,6 +20,7 @@ export default function GestionCochesPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editingCoche, setEditingCoche] = useState<Coche | null>(null);
+  const [deleteConfirm, setDeleteConfirm] = useState<{ show: boolean; id: string; nombre: string }>({ show: false, id: '', nombre: '' });
   const [formData, setFormData] = useState({
     nombre: "",
     marca: "",
@@ -98,15 +100,27 @@ export default function GestionCochesPage() {
     setShowForm(true);
   };
 
-  const handleDelete = async (id: string) => {
-    if (confirm("¿Estás seguro de que quieres eliminar este coche?")) {
-      const { error } = await supabase.from("coches").delete().eq("id", id);
-      if (error) {
-        alert("Error al eliminar coche: " + error.message);
-      } else {
-        setCoches(coches.filter(c => c.id !== id));
-      }
+  const handleDeleteClick = (coche: Coche) => {
+    const info = `${coche.nombre} ${coche.marca && coche.modelo ? `(${coche.marca} ${coche.modelo})` : ''}`;
+    setDeleteConfirm({
+      show: true,
+      id: coche.id,
+      nombre: info
+    });
+  };
+
+  const handleDeleteConfirm = async () => {
+    const { error } = await supabase.from("coches").delete().eq("id", deleteConfirm.id);
+    if (error) {
+      alert("Error al eliminar vehículo: " + error.message);
+    } else {
+      setCoches(coches.filter(c => c.id !== deleteConfirm.id));
     }
+    setDeleteConfirm({ show: false, id: '', nombre: '' });
+  };
+
+  const handleDeleteCancel = () => {
+    setDeleteConfirm({ show: false, id: '', nombre: '' });
   };
 
   const handleCancel = () => {
@@ -132,15 +146,6 @@ export default function GestionCochesPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
         <div className="mb-8">
-          <div className="flex items-center gap-4 mb-6">
-            <Link
-              href="/"
-              className="flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors"
-            >
-              <ArrowLeftIcon className="h-5 w-5" />
-              Volver al Dashboard
-            </Link>
-          </div>
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-3xl font-bold text-gray-900">Gestión de Vehículos</h1>
@@ -389,7 +394,7 @@ export default function GestionCochesPage() {
                             <PencilIcon className="h-4 w-4" />
                           </button>
                           <button
-                            onClick={() => handleDelete(coche.id)}
+                            onClick={() => handleDeleteClick(coche)}
                             className="text-red-600 hover:text-red-900 p-1 rounded hover:bg-red-50 transition-colors"
                             title="Eliminar"
                           >
@@ -430,6 +435,18 @@ export default function GestionCochesPage() {
             </div>
           </div>
         </div>
+
+        {/* Diálogo de Confirmación */}
+        <ConfirmDialog
+          isOpen={deleteConfirm.show}
+          title="Eliminar Vehículo"
+          message={`¿Estás seguro de que quieres eliminar ${deleteConfirm.nombre}?\n\nSe eliminarán también todos los registros de kilometraje, repostajes y eventos asociados a este vehículo. Esta acción no se puede deshacer.`}
+          confirmText="Sí, eliminar"
+          cancelText="Cancelar"
+          onConfirm={handleDeleteConfirm}
+          onCancel={handleDeleteCancel}
+          type="danger"
+        />
       </div>
     </div>
   );
