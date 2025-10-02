@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import Link from "next/link";
 import { 
   ArrowLeftIcon, 
@@ -11,7 +11,8 @@ import {
   FireIcon,
   BanknotesIcon,
   ChartBarIcon,
-  CurrencyEuroIcon
+  CurrencyEuroIcon,
+  FunnelIcon
 } from "@heroicons/react/24/outline";
 
 import { supabase } from "@/lib/supabase";
@@ -24,6 +25,12 @@ export default function RepostajesPage() {
   const [editingRepostaje, setEditingRepostaje] = useState<Repostaje | null>(null);
   const [paginaActual, setPaginaActual] = useState(1);
   const itemsPorPagina = 10;
+  const [filtros, setFiltros] = useState({
+    id_coche: "",
+    fecha_desde: "",
+    fecha_hasta: "",
+    gasolinera: ""
+  });
   const [formData, setFormData] = useState({
     id_coche: "",
     fecha: new Date().toISOString().split('T')[0],
@@ -80,21 +87,8 @@ export default function RepostajesPage() {
         setRepostajes(repostajesData || []);
         
         // Si solo hay un coche, seleccionarlo automáticamente
-        if (cochesData && cochesData.length === 1 && !formData.id_coche) {
+        if (cochesData && cochesData.length === 1) {
           setFormData(prev => ({ ...prev, id_coche: cochesData[0].id }));
-        }
-        
-        // Calcular métricas solo si hay datos
-        if (repostajesData && repostajesData.length > 0) {
-          calcularMetricas(repostajesData);
-        } else {
-          // Resetear métricas si no hay datos
-          setMetricas({
-            gastoTotal: 0,
-            consumoMedio: 0,
-            precioMedio: 0,
-            costePorKm: 0
-          });
         }
       } catch (error) {
         console.error("Error inesperado:", error);
@@ -104,27 +98,24 @@ export default function RepostajesPage() {
     };
 
     fetchData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const calcularMetricas = (repostajesData: Repostaje[]) => {
+  const calcularMetricas = useCallback((repostajesData: Repostaje[]) => {
     console.log("📊 Calculando métricas con", repostajesData.length, "repostajes");
     
-    const hoy = new Date();
-    const inicioMes = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
-    
-    // Filtrar repostajes del mes actual
-    const repostajesMes = repostajesData.filter(r => {
-      const fecha = new Date(r.fecha);
-      return fecha >= inicioMes;
-    });
-
-    console.log("📅 Repostajes del mes actual:", repostajesMes.length);
-
-    // CAMBIO: Usar TODOS los repostajes para las métricas generales si no hay datos del mes actual
-    const datosParaCalcular = repostajesMes.length > 0 ? repostajesMes : repostajesData;
+    if (repostajesData.length === 0) {
+      setMetricas({
+        gastoTotal: 0,
+        consumoMedio: 0,
+        precioMedio: 0,
+        costePorKm: 0
+      });
+      return;
+    }
     
     // Gasto total
-    const gastoTotal = datosParaCalcular.reduce((sum, r) => {
+    const gastoTotal = repostajesData.reduce((sum, r) => {
       const costo = Number(r.costo_real) || 0;
       return sum + costo;
     }, 0);
@@ -132,21 +123,21 @@ export default function RepostajesPage() {
     console.log("💰 Gasto total calculado:", gastoTotal);
 
     // Precio medio por litro
-    const precioMedio = datosParaCalcular.length > 0
-      ? datosParaCalcular.reduce((sum, r) => sum + (Number(r.precio_litro) || 0), 0) / datosParaCalcular.length
+    const precioMedio = repostajesData.length > 0
+      ? repostajesData.reduce((sum, r) => sum + (Number(r.precio_litro) || 0), 0) / repostajesData.length
       : 0;
 
     console.log("⛽ Precio medio por litro:", precioMedio);
 
     // Consumo medio (L/100 km)
     let consumoMedio = 0;
-    if (datosParaCalcular.length >= 2) {
+    if (repostajesData.length >= 2) {
       // Ordenar por km
-      const ordenados = [...datosParaCalcular].sort((a, b) => a.km_actual - b.km_actual);
+      const ordenados = [...repostajesData].sort((a, b) => a.km_actual - b.km_actual);
       const primerKm = ordenados[0].km_actual;
       const ultimoKm = ordenados[ordenados.length - 1].km_actual;
       const kmRecorridos = ultimoKm - primerKm;
-      const litrosTotales = datosParaCalcular.reduce((sum, r) => sum + (Number(r.litros) || 0), 0);
+      const litrosTotales = repostajesData.reduce((sum, r) => sum + (Number(r.litros) || 0), 0);
       
       console.log("🛣️ KM recorridos:", kmRecorridos, "Litros totales:", litrosTotales);
       
@@ -159,8 +150,8 @@ export default function RepostajesPage() {
 
     // Coste por kilómetro
     let costePorKm = 0;
-    if (datosParaCalcular.length >= 2) {
-      const ordenados = [...datosParaCalcular].sort((a, b) => a.km_actual - b.km_actual);
+    if (repostajesData.length >= 2) {
+      const ordenados = [...repostajesData].sort((a, b) => a.km_actual - b.km_actual);
       const primerKm = ordenados[0].km_actual;
       const ultimoKm = ordenados[ordenados.length - 1].km_actual;
       const kmRecorridos = ultimoKm - primerKm;
@@ -178,7 +169,7 @@ export default function RepostajesPage() {
       precioMedio,
       costePorKm
     });
-  };
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -222,7 +213,6 @@ export default function RepostajesPage() {
         .order("fecha", { ascending: false });
       
       setRepostajes(repostajesData || []);
-      calcularMetricas(repostajesData || []);
       handleCancel();
     }
   };
@@ -243,7 +233,6 @@ export default function RepostajesPage() {
       gasolinera: repostaje.gasolinera || "",
       nota: repostaje.nota || ""
     });
-    setShowForm(true);
   };
 
   const handleDelete = async (id: string) => {
@@ -254,7 +243,6 @@ export default function RepostajesPage() {
       } else {
         const nuevosRepostajes = repostajes.filter(r => r.id !== id);
         setRepostajes(nuevosRepostajes);
-        calcularMetricas(nuevosRepostajes);
       }
     }
   };
@@ -275,7 +263,6 @@ export default function RepostajesPage() {
       gasolinera: "",
       nota: ""
     });
-    setShowForm(false);
   };
 
   // Auto-calcular precio por litro cuando cambian litros o costo_real
@@ -414,17 +401,77 @@ export default function RepostajesPage() {
     };
   };
 
+  // ========== FILTROS ==========
+  
+  // Aplicar filtros (useMemo para evitar recalcular en cada render)
+  const repostajesFiltrados = useMemo(() => {
+    return repostajes.filter(repostaje => {
+      // Filtro por vehículo
+      if (filtros.id_coche && repostaje.id_coche !== filtros.id_coche) {
+        return false;
+      }
+      
+      // Filtro por fecha desde
+      if (filtros.fecha_desde && repostaje.fecha < filtros.fecha_desde) {
+        return false;
+      }
+      
+      // Filtro por fecha hasta
+      if (filtros.fecha_hasta && repostaje.fecha > filtros.fecha_hasta) {
+        return false;
+      }
+      
+      // Filtro por gasolinera
+      if (filtros.gasolinera && !repostaje.gasolinera?.toLowerCase().includes(filtros.gasolinera.toLowerCase())) {
+        return false;
+      }
+      
+      return true;
+    });
+  }, [repostajes, filtros]);
+
+  // Obtener lista única de gasolineras para el filtro (useMemo para optimizar)
+  const gasolinerasUnicas = useMemo(() => {
+    return Array.from(
+      new Set(repostajes.map(r => r.gasolinera).filter((g): g is string => !!g))
+    ).sort();
+  }, [repostajes]);
+
+  const limpiarFiltros = () => {
+    setFiltros({
+      id_coche: "",
+      fecha_desde: "",
+      fecha_hasta: "",
+      gasolinera: ""
+    });
+    setPaginaActual(1);
+  };
+
+  const hayFiltrosActivos = useMemo(() => {
+    return !!(filtros.id_coche || filtros.fecha_desde || filtros.fecha_hasta || filtros.gasolinera);
+  }, [filtros]);
+
   // ========== PAGINACIÓN ==========
   
-  // Calcular datos paginados
-  const totalPaginas = Math.ceil(repostajes.length / itemsPorPagina);
+  // Calcular datos paginados (usando datos filtrados)
+  const totalPaginas = Math.ceil(repostajesFiltrados.length / itemsPorPagina);
   const indiceInicio = (paginaActual - 1) * itemsPorPagina;
   const indiceFin = indiceInicio + itemsPorPagina;
-  const repostajesPaginados = repostajes.slice(indiceInicio, indiceFin);
+  const repostajesPaginados = repostajesFiltrados.slice(indiceInicio, indiceFin);
 
   const irAPagina = (pagina: number) => {
     setPaginaActual(Math.max(1, Math.min(pagina, totalPaginas)));
   };
+
+  // Recalcular métricas cuando cambien los filtros o repostajes
+  useEffect(() => {
+    calcularMetricas(repostajesFiltrados);
+  }, [repostajesFiltrados, calcularMetricas]);
+
+  // Resetear a página 1 cuando cambien los filtros
+  useEffect(() => {
+    setPaginaActual(1);
+  }, [filtros]);
 
   // Resetear a página 1 cuando se recarguen los datos
   useEffect(() => {
@@ -668,63 +715,82 @@ export default function RepostajesPage() {
 
         {/* Métricas Principales */}
         {repostajes.length > 0 && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-            {/* Gasto Total */}
-            <div className="bg-white rounded-lg shadow border border-gray-100 p-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-xs font-medium text-gray-600 uppercase">Gasto Total</p>
-                  <p className="text-xl font-bold text-orange-600 mt-1">
-                    {formatCurrency(metricas.gastoTotal)}
-                  </p>
-                </div>
-                <div className="bg-orange-100 p-2 rounded-lg">
-                  <BanknotesIcon className="h-6 w-6 text-orange-600" />
+          <div className="mb-8">
+            {hayFiltrosActivos && (
+              <div className="mb-3 flex items-center gap-2 text-sm">
+                <FunnelIcon className="h-4 w-4 text-blue-600" />
+                <span className="text-blue-600 font-medium">
+                  Métricas filtradas
+                  {filtros.id_coche && coches.find(c => c.id === filtros.id_coche) && (
+                    <span className="ml-1">
+                      - {coches.find(c => c.id === filtros.id_coche)?.nombre}
+                    </span>
+                  )}
+                </span>
+                <span className="text-gray-500">
+                  ({repostajesFiltrados.length} {repostajesFiltrados.length === 1 ? 'registro' : 'registros'})
+                </span>
+              </div>
+            )}
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              {/* Gasto Total */}
+              <div className={`bg-white rounded-lg shadow border p-4 ${hayFiltrosActivos ? 'border-blue-200' : 'border-gray-100'}`}>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-xs font-medium text-gray-600 uppercase">Gasto Total</p>
+                    <p className="text-xl font-bold text-orange-600 mt-1">
+                      {formatCurrency(metricas.gastoTotal)}
+                    </p>
+                  </div>
+                  <div className="bg-orange-100 p-2 rounded-lg">
+                    <BanknotesIcon className="h-6 w-6 text-orange-600" />
+                  </div>
                 </div>
               </div>
-            </div>
 
-            {/* Consumo Medio */}
-            <div className="bg-white rounded-lg shadow border border-gray-100 p-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-xs font-medium text-gray-600 uppercase">Consumo Medio</p>
-                  <p className="text-xl font-bold text-red-600 mt-1">
-                    {metricas.consumoMedio > 0 ? `${formatNumber(metricas.consumoMedio, 2)} L/100km` : 'N/A'}
-                  </p>
-                </div>
-                <div className="bg-red-100 p-2 rounded-lg">
-                  <FireIcon className="h-6 w-6 text-red-600" />
+              {/* Consumo Medio */}
+              <div className={`bg-white rounded-lg shadow border p-4 ${hayFiltrosActivos ? 'border-blue-200' : 'border-gray-100'}`}>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-xs font-medium text-gray-600 uppercase">Consumo Medio</p>
+                    <p className="text-xl font-bold text-red-600 mt-1">
+                      {metricas.consumoMedio > 0 ? `${formatNumber(metricas.consumoMedio, 2)} L/100km` : 'N/A'}
+                    </p>
+                  </div>
+                  <div className="bg-red-100 p-2 rounded-lg">
+                    <FireIcon className="h-6 w-6 text-red-600" />
+                  </div>
                 </div>
               </div>
-            </div>
 
-            {/* Precio Medio por Litro */}
-            <div className="bg-white rounded-lg shadow border border-gray-100 p-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-xs font-medium text-gray-600 uppercase">Precio Medio/Litro</p>
-                  <p className="text-xl font-bold text-blue-600 mt-1">
-                    {metricas.precioMedio > 0 ? `${formatNumber(metricas.precioMedio, 3)} €/L` : 'N/A'}
-                  </p>
-                </div>
-                <div className="bg-blue-100 p-2 rounded-lg">
-                  <ChartBarIcon className="h-6 w-6 text-blue-600" />
+              {/* Precio Medio por Litro */}
+              <div className={`bg-white rounded-lg shadow border p-4 ${hayFiltrosActivos ? 'border-blue-200' : 'border-gray-100'}`}>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-xs font-medium text-gray-600 uppercase">Precio Medio/Litro</p>
+                    <p className="text-xl font-bold text-blue-600 mt-1">
+                      {metricas.precioMedio > 0 ? `${formatNumber(metricas.precioMedio, 3)} €/L` : 'N/A'}
+                    </p>
+                  </div>
+                  <div className="bg-blue-100 p-2 rounded-lg">
+                    <ChartBarIcon className="h-6 w-6 text-blue-600" />
+                  </div>
                 </div>
               </div>
-            </div>
 
-            {/* Coste por Km */}
-            <div className="bg-white rounded-lg shadow border border-gray-100 p-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-xs font-medium text-gray-600 uppercase">Coste por Km</p>
-                  <p className="text-xl font-bold text-green-600 mt-1">
-                    {metricas.costePorKm > 0 ? `${formatNumber(metricas.costePorKm, 3)} €/km` : 'N/A'}
-                  </p>
-                </div>
-                <div className="bg-green-100 p-2 rounded-lg">
-                  <CurrencyEuroIcon className="h-6 w-6 text-green-600" />
+              {/* Coste por Km */}
+              <div className={`bg-white rounded-lg shadow border p-4 ${hayFiltrosActivos ? 'border-blue-200' : 'border-gray-100'}`}>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-xs font-medium text-gray-600 uppercase">Coste por Km</p>
+                    <p className="text-xl font-bold text-green-600 mt-1">
+                      {metricas.costePorKm > 0 ? `${formatNumber(metricas.costePorKm, 3)} €/km` : 'N/A'}
+                    </p>
+                  </div>
+                  <div className="bg-green-100 p-2 rounded-lg">
+                    <CurrencyEuroIcon className="h-6 w-6 text-green-600" />
+                  </div>
                 </div>
               </div>
             </div>
@@ -985,13 +1051,111 @@ export default function RepostajesPage() {
           </div>
         )}
 
+        {/* Filtros */}
+        {repostajes.length > 0 && (
+          <div className="bg-white rounded-lg shadow border border-gray-100 p-6 mb-6">
+            <div className="flex items-center gap-2 mb-4">
+              <FunnelIcon className="h-5 w-5 text-gray-600" />
+              <h3 className="text-base font-semibold text-gray-900">Filtros</h3>
+              {hayFiltrosActivos && (
+                <button
+                  onClick={limpiarFiltros}
+                  className="ml-auto text-sm text-blue-600 hover:text-blue-700 font-medium"
+                >
+                  Limpiar filtros
+                </button>
+              )}
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              {/* Filtro por Vehículo */}
+              <div>
+                <label htmlFor="filtro_coche" className="block text-sm font-medium text-gray-700 mb-2">
+                  Vehículo
+                </label>
+                <select
+                  id="filtro_coche"
+                  value={filtros.id_coche}
+                  onChange={(e) => setFiltros({ ...filtros, id_coche: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-sm"
+                >
+                  <option value="">Todos los vehículos</option>
+                  {coches.map((coche) => (
+                    <option key={coche.id} value={coche.id}>
+                      {coche.nombre} {coche.marca && coche.modelo ? `(${coche.marca} ${coche.modelo})` : ''}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Filtro por Fecha Desde */}
+              <div>
+                <label htmlFor="filtro_fecha_desde" className="block text-sm font-medium text-gray-700 mb-2">
+                  Fecha Desde
+                </label>
+                <input
+                  type="date"
+                  id="filtro_fecha_desde"
+                  value={filtros.fecha_desde}
+                  onChange={(e) => setFiltros({ ...filtros, fecha_desde: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-sm"
+                />
+              </div>
+
+              {/* Filtro por Fecha Hasta */}
+              <div>
+                <label htmlFor="filtro_fecha_hasta" className="block text-sm font-medium text-gray-700 mb-2">
+                  Fecha Hasta
+                </label>
+                <input
+                  type="date"
+                  id="filtro_fecha_hasta"
+                  value={filtros.fecha_hasta}
+                  onChange={(e) => setFiltros({ ...filtros, fecha_hasta: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-sm"
+                />
+              </div>
+
+              {/* Filtro por Gasolinera */}
+              <div>
+                <label htmlFor="filtro_gasolinera" className="block text-sm font-medium text-gray-700 mb-2">
+                  Gasolinera
+                </label>
+                <select
+                  id="filtro_gasolinera"
+                  value={filtros.gasolinera}
+                  onChange={(e) => setFiltros({ ...filtros, gasolinera: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-sm"
+                >
+                  <option value="">Todas las gasolineras</option>
+                  {gasolinerasUnicas.map((gasolinera) => (
+                    <option key={gasolinera} value={gasolinera}>
+                      {gasolinera}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {/* Indicador de resultados */}
+            {hayFiltrosActivos && (
+              <div className="mt-4 text-sm text-gray-600">
+                Mostrando {repostajesFiltrados.length} de {repostajes.length} repostajes
+              </div>
+            )}
+          </div>
+        )}
+
         {/* List */}
         <div className="bg-white rounded-xl shadow-lg border border-gray-100">
           <div className="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
             <h3 className="text-lg font-semibold text-gray-900">Historial de Repostajes</h3>
             {repostajes.length > 0 && (
               <span className="text-sm text-gray-500">
-                {repostajes.length} {repostajes.length === 1 ? 'registro' : 'registros'} total{repostajes.length !== 1 ? 'es' : ''}
+                {hayFiltrosActivos 
+                  ? `${repostajesFiltrados.length} de ${repostajes.length} ${repostajes.length === 1 ? 'registro' : 'registros'}`
+                  : `${repostajes.length} ${repostajes.length === 1 ? 'registro' : 'registros'} total${repostajes.length !== 1 ? 'es' : ''}`
+                }
               </span>
             )}
           </div>
@@ -1014,6 +1178,21 @@ export default function RepostajesPage() {
                 <PlusIcon className="h-5 w-5" />
                 Agregar Repostaje
               </Link>
+            </div>
+          ) : repostajesFiltrados.length === 0 ? (
+            <div className="p-12 text-center">
+              <FunnelIcon className="mx-auto h-16 w-16 text-gray-300 mb-4" />
+              <h3 className="text-lg font-medium text-gray-900 mb-2">No se encontraron resultados</h3>
+              <p className="text-gray-500 mb-6">
+                No hay repostajes que coincidan con los filtros seleccionados.
+              </p>
+              <button
+                onClick={limpiarFiltros}
+                className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-6 py-3 rounded-lg hover:from-blue-700 hover:to-indigo-700 transition-all duration-200 inline-flex items-center gap-2"
+              >
+                <XMarkIcon className="h-5 w-5" />
+                Limpiar Filtros
+              </button>
             </div>
           ) : (
             <>
@@ -1134,8 +1313,8 @@ export default function RepostajesPage() {
                     <div>
                       <p className="text-sm text-gray-700">
                         Mostrando <span className="font-medium">{indiceInicio + 1}</span> a{' '}
-                        <span className="font-medium">{Math.min(indiceFin, repostajes.length)}</span> de{' '}
-                        <span className="font-medium">{repostajes.length}</span> resultados
+                        <span className="font-medium">{Math.min(indiceFin, repostajesFiltrados.length)}</span> de{' '}
+                        <span className="font-medium">{repostajesFiltrados.length}</span> resultados
                       </p>
                     </div>
                     <div>
