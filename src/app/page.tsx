@@ -26,6 +26,8 @@ export default function Home() {
   const [isLoading, setIsLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<'kilometraje' | 'gastos' | 'consumo'>('kilometraje');
   const [vehiculoSeleccionado, setVehiculoSeleccionado] = useState<string>("");
+  const [paginaVehiculos, setPaginaVehiculos] = useState(0);
+  const vehiculosPorPagina = 5;
 
   useEffect(() => {
     const fetchData = async () => {
@@ -72,8 +74,8 @@ export default function Home() {
         .eq("estado", "pendiente")
         .order("fecha_programada", { ascending: true })
           .limit(10);
-        
-        setEventosPendientes(eventosData || []);
+      
+      setEventosPendientes(eventosData || []);
       }
       
       setIsLoading(false);
@@ -212,9 +214,9 @@ export default function Home() {
   const LineChart = ({ data }: { data: { fecha: string; km: number; fechaCorta: string }[] }) => {
     if (data.length === 0) return null;
 
-    const padding = 60;
-    const width = 800;
-    const height = 350;
+    const padding = 40;
+    const width = 600;
+    const height = 224;
     const chartWidth = width - padding * 2;
     const chartHeight = height - padding * 2;
 
@@ -292,9 +294,9 @@ export default function Home() {
   const BarChart = ({ data }: { data: { mes: string; gasto: number; mesNombre: string }[] }) => {
     if (data.length === 0) return null;
 
-    const padding = 60;
-    const width = 800;
-    const height = 350;
+    const padding = 40;
+    const width = 600;
+    const height = 224;
     const chartWidth = width - padding * 2;
     const chartHeight = height - padding * 2;
     const maxGasto = Math.max(...data.map(d => d.gasto));
@@ -355,9 +357,9 @@ export default function Home() {
   const ConsumoChart = ({ data }: { data: { mes: string; consumo: number; mesNombre: string }[] }) => {
     if (data.length === 0) return null;
 
-    const padding = 60;
-    const width = 800;
-    const height = 350;
+    const padding = 40;
+    const width = 600;
+    const height = 224;
     const chartWidth = width - padding * 2;
     const chartHeight = height - padding * 2;
     const maxConsumo = Math.max(...data.map(d => d.consumo));
@@ -437,495 +439,338 @@ export default function Home() {
     return { texto: 'Programado', color: 'bg-blue-100 text-blue-700 border-blue-300' };
   };
 
+  const totalPaginasVehiculos = Math.ceil(coches.length / vehiculosPorPagina);
+  
+  const cambiarPaginaVehiculos = (direccion: 'prev' | 'next') => {
+    if (direccion === 'prev') {
+      setPaginaVehiculos(prev => Math.max(0, prev - 1));
+    } else {
+      setPaginaVehiculos(prev => Math.min(totalPaginasVehiculos - 1, prev + 1));
+    }
+  };
+
+  const vehiculosPaginados = coches.slice(
+    paginaVehiculos * vehiculosPorPagina,
+    (paginaVehiculos + 1) * vehiculosPorPagina
+  );
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-blue-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="h-screen bg-gradient-to-br from-gray-50 via-white to-blue-50 overflow-hidden">
+      <div className="h-full w-full px-4 py-3 flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
-          <p className="text-gray-600 mt-2">Panel de control y resumen de tu flota</p>
+        <div className="mb-2 flex-shrink-0">
+          <h1 className="text-xl font-bold text-gray-900">Dashboard</h1>
+          <p className="text-xs text-gray-600">Panel de control y resumen de tu flota</p>
         </div>
 
-        {/* Stats Cards */}
-        <div className={`grid grid-cols-1 md:grid-cols-2 gap-4 mb-8 ${
-          process.env.NODE_ENV !== 'production' ? 'lg:grid-cols-5' : 'lg:grid-cols-4'
-        }`}>
+        {/* Stats Cards - Siempre 5 tarjetas */}
+        <div className="grid grid-cols-5 gap-3 mb-3 flex-shrink-0">
           {/* Total Vehículos */}
-          <div className="bg-white rounded-xl shadow-md border border-gray-100 p-5 hover:shadow-lg transition-shadow">
-            <div className="flex items-center justify-between mb-2">
+          <div className="bg-white rounded-lg shadow border border-gray-100 p-4 hover:shadow-lg transition-shadow">
+            <div className="flex items-center gap-3">
               <div className="p-2 rounded-lg bg-gradient-to-br from-blue-500 to-blue-600">
                 <TruckIcon className="h-5 w-5 text-white" />
               </div>
+              <div>
+                <p className="text-xs text-gray-600 font-medium">Vehículos</p>
+                <p className="text-2xl font-bold text-gray-900">{coches.length}</p>
+              </div>
             </div>
-            <p className="text-xs font-medium text-gray-600 uppercase">Total Vehículos</p>
-            <p className="text-2xl font-bold text-gray-900 mt-1">{coches.length}</p>
           </div>
 
           {/* Promedio KM */}
-          <div className="bg-white rounded-xl shadow-md border border-gray-100 p-5 hover:shadow-lg transition-shadow">
-            <div className="flex items-center justify-between mb-2">
+          <div className="bg-white rounded-lg shadow border border-gray-100 p-4 hover:shadow-lg transition-shadow">
+            <div className="flex items-center gap-3">
               <div className="p-2 rounded-lg bg-gradient-to-br from-indigo-500 to-indigo-600">
                 <WrenchIcon className="h-5 w-5 text-white" />
               </div>
+              <div>
+                <p className="text-xs text-gray-600 font-medium">Promedio KM</p>
+                <p className="text-2xl font-bold text-gray-900">{formatNumber(promedioKmPorVehiculo)}</p>
+              </div>
             </div>
-            <p className="text-xs font-medium text-gray-600 uppercase">Promedio KM</p>
-            <p className="text-2xl font-bold text-gray-900 mt-1">{formatNumber(promedioKmPorVehiculo)}</p>
           </div>
 
           {/* Total KM */}
-          <div className="bg-white rounded-xl shadow-md border border-gray-100 p-5 hover:shadow-lg transition-shadow">
-            <div className="flex items-center justify-between mb-2">
+          <div className="bg-white rounded-lg shadow border border-gray-100 p-4 hover:shadow-lg transition-shadow">
+            <div className="flex items-center gap-3">
               <div className="p-2 rounded-lg bg-gradient-to-br from-purple-500 to-purple-600">
                 <ChartBarIcon className="h-5 w-5 text-white" />
               </div>
+              <div>
+                <p className="text-xs text-gray-600 font-medium">Total KM</p>
+                <p className="text-2xl font-bold text-gray-900">
+                  {formatNumber(coches.reduce((sum, c) => sum + (c.km_actual || 0), 0))}
+                </p>
+              </div>
             </div>
-            <p className="text-xs font-medium text-gray-600 uppercase">Total KM</p>
-            <p className="text-2xl font-bold text-gray-900 mt-1">
-              {formatNumber(coches.reduce((sum, c) => sum + (c.km_actual || 0), 0))}
-            </p>
           </div>
 
           {/* Vehículos Activos */}
-          <div className="bg-white rounded-xl shadow-md border border-gray-100 p-5 hover:shadow-lg transition-shadow">
-            <div className="flex items-center justify-between mb-2">
+          <div className="bg-white rounded-lg shadow border border-gray-100 p-4 hover:shadow-lg transition-shadow">
+            <div className="flex items-center gap-3">
               <div className="p-2 rounded-lg bg-gradient-to-br from-green-500 to-emerald-600">
                 <CheckCircleIcon className="h-5 w-5 text-white" />
               </div>
+              <div>
+                <p className="text-xs text-gray-600 font-medium">Activos</p>
+                <p className="text-2xl font-bold text-gray-900">
+                  {coches.filter(c => c.km_actual !== null).length}
+                </p>
+              </div>
             </div>
-            <p className="text-xs font-medium text-gray-600 uppercase">Activos</p>
-            <p className="text-2xl font-bold text-gray-900 mt-1">
-              {coches.filter(c => c.km_actual !== null).length}
-            </p>
           </div>
 
-          {/* Eventos Pendientes - Solo en desarrollo */}
-          {process.env.NODE_ENV !== 'production' && (
-            <div className="bg-white rounded-xl shadow-md border border-gray-100 p-5 hover:shadow-lg transition-shadow">
-              <div className="flex items-center justify-between mb-2">
-                <div className="p-2 rounded-lg bg-gradient-to-br from-orange-500 to-red-600">
-                  <CalendarIcon className="h-5 w-5 text-white" />
-              </div>
-              </div>
-              <p className="text-xs font-medium text-gray-600 uppercase">Eventos Pendientes</p>
-              <p className="text-2xl font-bold text-gray-900 mt-1">{eventosPendientes.length}</p>
-            </div>
-          )}
-        </div>
-
-        {/* Timeline de Próximos Eventos - Solo en desarrollo */}
-        {process.env.NODE_ENV !== 'production' && eventosPendientes.length > 0 && (
-          <div className="bg-white rounded-xl shadow-md border border-gray-100 p-6 mb-8">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-                <ClockIcon className="h-6 w-6 text-blue-600" />
-                Próximos Mantenimientos y Eventos
-              </h2>
-            <Link
-                href="/coches/eventos"
-                className="text-sm text-blue-600 hover:text-blue-700 font-medium"
-              >
-                Ver todos →
-              </Link>
-            </div>
-
-            <div className="space-y-3">
-              {eventosPendientes.slice(0, 5).map((evento) => {
-                const estado = getEventoEstado(evento);
-                return (
-                  <div
-                    key={evento.id}
-                    className="flex items-center gap-4 p-4 rounded-lg border border-gray-200 hover:border-blue-300 hover:bg-blue-50/50 transition-all group"
-                  >
-                    {/* Indicador de estado */}
-                    <div className="flex-shrink-0">
-                      <span className={`inline-flex px-3 py-1 text-xs font-semibold rounded-full border ${estado.color}`}>
-                        {estado.texto}
-                      </span>
-                    </div>
-
-                    {/* Info del evento */}
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-1">
-                        <span className="font-semibold text-gray-900">
-                          {evento.coche?.nombre}
-                        </span>
-                        <span className="text-gray-400">•</span>
-                        <span className={`text-xs px-2 py-0.5 rounded ${
-                          evento.tipo_evento === 'mantenimiento' 
-                            ? 'bg-blue-100 text-blue-700' 
-                            : 'bg-orange-100 text-orange-700'
-                        }`}>
-                          {evento.tipo_evento === 'mantenimiento' ? 'Mantenimiento' : 'Reparación'}
-                        </span>
-                      </div>
-                      <p className="text-sm text-gray-600 truncate">
-                        {evento.tipo_evento === 'mantenimiento' 
-                          ? evento.tipo_mantenimiento?.nombre 
-                          : evento.notas
-                        }
-                      </p>
-                    </div>
-
-                    {/* Fecha programada */}
-                    <div className="flex-shrink-0 text-right">
-                      <div className="text-sm font-medium text-gray-900">
-                        {evento.fecha_programada ? formatDate(evento.fecha_programada) : '-'}
-                      </div>
-                      {evento.km_programado && (
-                        <div className="text-xs text-gray-500">
-                          {formatNumber(evento.km_programado)} km
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Acciones rápidas */}
-                    <div className="flex-shrink-0 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <button
-                        onClick={() => handleMarcarResuelto(evento.id)}
-                        className="px-3 py-1.5 bg-green-600 text-white text-xs rounded-lg hover:bg-green-700 transition-colors"
-                      >
-                        Marcar resuelto
-                      </button>
-                      <Link
-                        href="/coches/eventos"
-                        className="px-3 py-1.5 bg-blue-600 text-white text-xs rounded-lg hover:bg-blue-700 transition-colors"
-                      >
-                        Ver detalle
-                      </Link>
-                    </div>
-                </div>
-                );
-              })}
-                </div>
-
-            {eventosPendientes.length === 0 && (
-              <div className="text-center py-8">
-                <CheckCircleIcon className="mx-auto h-12 w-12 text-green-500 mb-3" />
-                <p className="text-gray-600">¡Excelente! No hay eventos pendientes</p>
-              </div>
-            )}
-        </div>
-        )}
-
-        {/* Acciones Rápidas */}
-        <div className="bg-white rounded-xl shadow-md border border-gray-100 p-6 mb-8">
-          <h2 className="text-lg font-bold text-gray-900 mb-4">Acciones Rápidas</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <Link
-              href="/coches/gestion"
-              className="flex items-center p-4 rounded-lg border-2 border-blue-200 hover:border-blue-400 hover:bg-blue-50 transition-all group"
-            >
-              <div className="p-2 rounded-lg bg-blue-100 group-hover:bg-blue-200 transition-colors mr-3">
-                <PlusIcon className="h-5 w-5 text-blue-600" />
+          {/* Eventos Pendientes */}
+          <div className="bg-white rounded-lg shadow border border-gray-100 p-4 hover:shadow-lg transition-shadow">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-lg bg-gradient-to-br from-orange-500 to-red-600">
+                <CalendarIcon className="h-5 w-5 text-white" />
               </div>
               <div>
-                <div className="font-semibold text-gray-900">Agregar Vehículo</div>
-                <div className="text-xs text-gray-500">Registra un nuevo vehículo</div>
+                <p className="text-xs text-gray-600 font-medium">Eventos</p>
+                <p className="text-2xl font-bold text-gray-900">
+                  {process.env.NODE_ENV !== 'production' ? eventosPendientes.length : 0}
+                </p>
               </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Acciones Rápidas */}
+        <div className="bg-white rounded-lg shadow border border-gray-100 p-3 mb-3 flex-shrink-0">
+          <div className="flex items-center gap-3">
+            <Link
+              href="/coches/gestion"
+              className="flex-1 flex items-center justify-center gap-2 p-3 rounded-lg border-2 border-blue-200 hover:border-blue-400 hover:bg-blue-50 transition-all"
+            >
+              <PlusIcon className="h-4 w-4 text-blue-600" />
+              <span className="text-sm font-semibold text-gray-900">Agregar Vehículo</span>
             </Link>
             <Link
               href="/coches/kilometraje"
-              className="flex items-center p-4 rounded-lg border-2 border-indigo-200 hover:border-indigo-400 hover:bg-indigo-50 transition-all group"
+              className="flex-1 flex items-center justify-center gap-2 p-3 rounded-lg border-2 border-indigo-200 hover:border-indigo-400 hover:bg-indigo-50 transition-all"
             >
-              <div className="p-2 rounded-lg bg-indigo-100 group-hover:bg-indigo-200 transition-colors mr-3">
-                <WrenchIcon className="h-5 w-5 text-indigo-600" />
-              </div>
-              <div>
-                <div className="font-semibold text-gray-900">Registrar Kilometraje</div>
-                <div className="text-xs text-gray-500">Actualiza el odómetro</div>
-              </div>
+              <WrenchIcon className="h-4 w-4 text-indigo-600" />
+              <span className="text-sm font-semibold text-gray-900">Registrar Kilometraje</span>
             </Link>
             <Link
               href="/repostajes/agregar"
-              className="flex items-center p-4 rounded-lg border-2 border-orange-200 hover:border-orange-400 hover:bg-orange-50 transition-all group"
+              className="flex-1 flex items-center justify-center gap-2 p-3 rounded-lg border-2 border-orange-200 hover:border-orange-400 hover:bg-orange-50 transition-all"
             >
-              <div className="p-2 rounded-lg bg-orange-100 group-hover:bg-orange-200 transition-colors mr-3">
-                <FireIcon className="h-5 w-5 text-orange-600" />
-              </div>
-              <div>
-                <div className="font-semibold text-gray-900">Agregar Repostaje</div>
-                <div className="text-xs text-gray-500">Registra combustible</div>
-              </div>
+              <FireIcon className="h-4 w-4 text-orange-600" />
+              <span className="text-sm font-semibold text-gray-900">Agregar Repostaje</span>
             </Link>
           </div>
         </div>
 
-        {/* Gráficos con Tabs */}
-        <div className="bg-white rounded-xl shadow-md border border-gray-100 mb-8">
-          {/* Header con selector de vehículo */}
-          <div className="px-6 py-4 border-b border-gray-200">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold text-gray-900">Análisis y Estadísticas</h2>
-              {coches.length > 0 && (
-                <div className="flex items-center gap-3">
-                  <label htmlFor="vehiculo-grafico" className="text-sm font-medium text-gray-700">
-                    Vehículo:
-                  </label>
-                  <select
-                    id="vehiculo-grafico"
-                    value={vehiculoSeleccionado}
-                    onChange={(e) => setVehiculoSeleccionado(e.target.value)}
-                    className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
-                  >
-                    {coches.map((coche) => (
-                      <option key={coche.id} value={coche.id}>
-                        {coche.nombre}
-                      </option>
-                    ))}
-                  </select>
+        {/* Análisis y Estadísticas - 3 Gráficos */}
+        <div className="bg-white rounded-lg shadow border border-gray-100 mb-3 flex-shrink-0">
+          <div className="px-4 py-3 border-b border-gray-200 flex items-center justify-between">
+            <h2 className="text-base font-bold text-gray-900">Análisis y Estadísticas</h2>
+            {coches.length > 0 && (
+              <div className="flex items-center gap-2">
+                <label className="text-sm text-gray-600 font-medium">Vehículo:</label>
+                <select
+                  value={vehiculoSeleccionado}
+                  onChange={(e) => setVehiculoSeleccionado(e.target.value)}
+                  className="px-3 py-1.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+                  {coches.map((coche) => (
+                    <option key={coche.id} value={coche.id}>
+                      {coche.nombre}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+          </div>
+          
+          <div className="p-4 grid grid-cols-3 gap-4">
+            {/* Gráfico 1: Evolución Kilometraje */}
+            <div className="border border-gray-200 rounded-lg p-3">
+              <h3 className="text-sm font-semibold text-gray-700 mb-3">📊 Evolución Kilometraje</h3>
+              {getEvolucionKilometraje().length > 0 ? (
+                <div className="h-56">
+                  <LineChart data={getEvolucionKilometraje()} />
+                </div>
+              ) : (
+                <div className="h-56 flex items-center justify-center">
+                  <p className="text-sm text-gray-400">Sin datos</p>
+                </div>
+              )}
+            </div>
+
+            {/* Gráfico 2: Gastos Mensuales */}
+            <div className="border border-gray-200 rounded-lg p-3">
+              <h3 className="text-sm font-semibold text-gray-700 mb-3">💰 Gastos Mensuales</h3>
+              {getGastosMensuales().length > 0 ? (
+                <div className="h-56">
+                  <BarChart data={getGastosMensuales()} />
+                </div>
+              ) : (
+                <div className="h-56 flex items-center justify-center">
+                  <p className="text-sm text-gray-400">Sin datos</p>
+            </div>
+              )}
+              </div>
+
+            {/* Gráfico 3: Consumo Promedio */}
+            <div className="border border-gray-200 rounded-lg p-3">
+              <h3 className="text-sm font-semibold text-gray-700 mb-3">⛽ Consumo Promedio</h3>
+              {getConsumoPorPeriodo().length > 0 ? (
+                <div className="h-56">
+                  <ConsumoChart data={getConsumoPorPeriodo()} />
+              </div>
+            ) : (
+                <div className="h-56 flex items-center justify-center">
+                  <p className="text-sm text-gray-400">Sin datos</p>
                 </div>
               )}
             </div>
           </div>
+        </div>
 
-          {/* Tabs */}
-          <div className="border-b border-gray-200">
-            <div className="flex gap-1 p-2">
-              <button
-                onClick={() => setActiveTab('kilometraje')}
-                className={`flex-1 px-4 py-3 rounded-lg font-medium transition-all ${
-                  activeTab === 'kilometraje'
-                    ? 'bg-blue-100 text-blue-700'
-                    : 'text-gray-600 hover:bg-gray-50'
-                }`}
+        {/* Vehículos Registrados - Paginación con Flechas */}
+        <div className="bg-white rounded-lg shadow border border-gray-100 flex-1 overflow-hidden flex flex-col" style={{ minHeight: 0 }}>
+          <div className="px-4 py-3 border-b border-gray-200 flex items-center justify-between flex-shrink-0">
+            <h2 className="text-base font-bold text-gray-900">
+              Vehículos Registrados 
+              <span className="text-sm font-normal text-gray-500 ml-2">
+                ({coches.length} total)
+              </span>
+            </h2>
+            <div className="flex items-center gap-3">
+              {totalPaginasVehiculos > 1 && (
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => cambiarPaginaVehiculos('prev')}
+                    disabled={paginaVehiculos === 0}
+                    className={`p-1.5 rounded transition-colors ${
+                      paginaVehiculos === 0
+                        ? 'text-gray-300 cursor-not-allowed'
+                        : 'text-gray-600 hover:bg-gray-100'
+                    }`}
+                    aria-label="Anterior"
+                  >
+                    <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                    </svg>
+                  </button>
+                  <span className="text-sm text-gray-600 font-medium min-w-[60px] text-center">
+                    {paginaVehiculos + 1} / {totalPaginasVehiculos}
+                  </span>
+                  <button
+                    onClick={() => cambiarPaginaVehiculos('next')}
+                    disabled={paginaVehiculos === totalPaginasVehiculos - 1}
+                    className={`p-1.5 rounded transition-colors ${
+                      paginaVehiculos === totalPaginasVehiculos - 1
+                        ? 'text-gray-300 cursor-not-allowed'
+                        : 'text-gray-600 hover:bg-gray-100'
+                    }`}
+                    aria-label="Siguiente"
+                  >
+                    <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                    </svg>
+                  </button>
+                </div>
+              )}
+              <Link
+                href="/coches/gestion"
+                className="text-sm text-blue-600 hover:text-blue-700 font-medium"
               >
-                📊 Evolución Kilometraje
-              </button>
-              <button
-                onClick={() => setActiveTab('gastos')}
-                className={`flex-1 px-4 py-3 rounded-lg font-medium transition-all ${
-                  activeTab === 'gastos'
-                    ? 'bg-blue-100 text-blue-700'
-                    : 'text-gray-600 hover:bg-gray-50'
-                }`}
-              >
-                💰 Gastos Mensuales
-              </button>
-              <button
-                onClick={() => setActiveTab('consumo')}
-                className={`flex-1 px-4 py-3 rounded-lg font-medium transition-all ${
-                  activeTab === 'consumo'
-                    ? 'bg-blue-100 text-blue-700'
-                    : 'text-gray-600 hover:bg-gray-50'
-                }`}
-              >
-                ⛽ Consumo Promedio
-              </button>
+                Gestionar →
+              </Link>
             </div>
           </div>
 
-          {/* Contenido de tabs */}
-          <div className="p-6">
-            {activeTab === 'kilometraje' && (
-              <>
-                {getEvolucionKilometraje().length > 0 ? (
-                  <>
-                    <div className="w-full h-80">
-                      <LineChart data={getEvolucionKilometraje()} />
-                    </div>
-                    <div className="mt-4 grid grid-cols-3 gap-4">
-                      <div className="bg-blue-50 rounded-lg p-3 text-center">
-                        <div className="text-xs text-blue-600 font-medium">Registros</div>
-                        <div className="text-lg font-bold text-blue-900">{getEvolucionKilometraje().length}</div>
-                      </div>
-                      <div className="bg-indigo-50 rounded-lg p-3 text-center">
-                        <div className="text-xs text-indigo-600 font-medium">Primer Registro</div>
-                        <div className="text-lg font-bold text-indigo-900">
-                          {formatNumber(getEvolucionKilometraje()[0].km)} km
+          {isLoading ? (
+            <div className="flex-1 flex items-center justify-center">
+              <div>
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
+                <p className="mt-2 text-sm text-gray-600">Cargando vehículos...</p>
+            </div>
+              </div>
+          ) : coches.length === 0 ? (
+            <div className="flex-1 flex items-center justify-center">
+              <div className="text-center">
+                <TruckIcon className="mx-auto h-16 w-16 text-gray-300 mb-3" />
+                <h3 className="text-base font-medium text-gray-900 mb-2">No hay vehículos registrados</h3>
+                <p className="text-sm text-gray-500 mb-4">Comienza agregando tu primer vehículo</p>
+                    <Link
+                  href="/coches/gestion"
+                  className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-4 py-2 rounded-lg hover:from-blue-700 hover:to-indigo-700 transition-all inline-flex items-center gap-2"
+                    >
+                  <PlusIcon className="h-4 w-4" />
+                  Agregar Primer Vehículo
+                    </Link>
+              </div>
+            </div>
+          ) : (
+            <div className="flex-1 flex items-center justify-center px-4 py-6" style={{ minHeight: 0 }}>
+              <div className={`w-full grid gap-4 ${
+                vehiculosPaginados.length === 1 ? 'grid-cols-1 max-w-md mx-auto' :
+                vehiculosPaginados.length === 2 ? 'grid-cols-2 max-w-3xl mx-auto' :
+                vehiculosPaginados.length === 3 ? 'grid-cols-3 max-w-5xl mx-auto' :
+                vehiculosPaginados.length === 4 ? 'grid-cols-4' :
+                'grid-cols-5'
+              }`}>
+                {vehiculosPaginados.map((coche) => (
+                  <div
+                    key={coche.id}
+                    className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl border-2 border-blue-200 p-4 hover:shadow-xl hover:border-blue-400 transition-all"
+                  >
+                      <div className="flex items-start justify-between mb-3">
+                        <div className="flex-1 min-w-0">
+                          <h3 className="text-base font-bold text-gray-900 truncate">{coche.nombre}</h3>
+                          <p className="text-sm text-gray-600 truncate">{coche.matricula}</p>
                         </div>
+                        <span className={`inline-flex px-2.5 py-1 text-xs font-semibold rounded-full flex-shrink-0 ml-2 ${
+                          coche.km_actual ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
+                        }`}>
+                          {coche.km_actual ? 'Activo' : 'Inactivo'}
+                        </span>
                       </div>
-                      <div className="bg-purple-50 rounded-lg p-3 text-center">
-                        <div className="text-xs text-purple-600 font-medium">Último Registro</div>
-                        <div className="text-lg font-bold text-purple-900">
-                          {formatNumber(getEvolucionKilometraje()[getEvolucionKilometraje().length - 1].km)} km
-                        </div>
-                      </div>
-                    </div>
-                  </>
-                ) : (
-                  <div className="text-center py-12">
-                    <ChartBarIcon className="mx-auto h-16 w-16 text-gray-300 mb-4" />
-                    <p className="text-gray-600">No hay registros de kilometraje</p>
-                    <p className="text-sm text-gray-500 mt-2">
-                      {vehiculoSeleccionado 
-                        ? 'Este vehículo no tiene registros de kilometraje'
-                        : 'Selecciona un vehículo con registros'}
-                    </p>
+                      
+                      <div className="space-y-2 mb-4">
+                        {coche.marca && coche.modelo && (
+                          <div className="flex items-center gap-2 text-sm text-gray-700">
+                            <TruckIcon className="h-4 w-4 flex-shrink-0 text-blue-600" />
+                            <span className="truncate">{coche.marca} {coche.modelo}</span>
                   </div>
                 )}
-              </>
+                        {coche.anio && (
+                          <div className="flex items-center gap-2 text-sm text-gray-700">
+                            <CalendarIcon className="h-4 w-4 flex-shrink-0 text-indigo-600" />
+                            <span>Año {coche.anio}</span>
+              </div>
             )}
-            {activeTab === 'gastos' && (
-              <>
-                {getGastosMensuales().length > 0 ? (
-                  <>
-                    <div className="w-full h-80">
-                      <BarChart data={getGastosMensuales()} />
-                    </div>
-                    <div className="mt-4 grid grid-cols-3 gap-4">
-                      <div className="bg-orange-50 rounded-lg p-3 text-center">
-                        <div className="text-xs text-orange-600 font-medium">Total Gastado</div>
-                        <div className="text-lg font-bold text-orange-900">
-                          {formatCurrency(getGastosMensuales().reduce((sum, m) => sum + m.gasto, 0))}
-                        </div>
-                      </div>
-                      <div className="bg-red-50 rounded-lg p-3 text-center">
-                        <div className="text-xs text-red-600 font-medium">Promedio Mensual</div>
-                        <div className="text-lg font-bold text-red-900">
-                          {formatCurrency(getGastosMensuales().reduce((sum, m) => sum + m.gasto, 0) / getGastosMensuales().length)}
-                        </div>
-                      </div>
-                      <div className="bg-amber-50 rounded-lg p-3 text-center">
-                        <div className="text-xs text-amber-600 font-medium">Meses Registrados</div>
-                        <div className="text-lg font-bold text-amber-900">{getGastosMensuales().length}</div>
-                      </div>
-                    </div>
-                  </>
-                ) : (
-                  <div className="text-center py-12">
-                    <CurrencyEuroIcon className="mx-auto h-16 w-16 text-gray-300 mb-4" />
-                    <p className="text-gray-600">No hay registros de gastos</p>
-                    <p className="text-sm text-gray-500 mt-2">
-                      {vehiculoSeleccionado 
-                        ? 'Este vehículo no tiene repostajes registrados'
-                        : 'Selecciona un vehículo con repostajes'}
-                    </p>
-                  </div>
-                )}
-              </>
-            )}
-            {activeTab === 'consumo' && (
-              <>
-                {getConsumoPorPeriodo().length > 0 ? (
-                  <>
-                    <div className="w-full h-80">
-                      <ConsumoChart data={getConsumoPorPeriodo()} />
-                    </div>
-                    <div className="mt-4 grid grid-cols-3 gap-4">
-                      <div className="bg-green-50 rounded-lg p-3 text-center">
-                        <div className="text-xs text-green-600 font-medium">Consumo Promedio</div>
-                        <div className="text-lg font-bold text-green-900">
-                          {(getConsumoPorPeriodo().reduce((sum, m) => sum + m.consumo, 0) / getConsumoPorPeriodo().length).toFixed(1)} L/100km
-                        </div>
-                      </div>
-                      <div className="bg-emerald-50 rounded-lg p-3 text-center">
-                        <div className="text-xs text-emerald-600 font-medium">Consumo Mínimo</div>
-                        <div className="text-lg font-bold text-emerald-900">
-                          {Math.min(...getConsumoPorPeriodo().map(m => m.consumo)).toFixed(1)} L/100km
-                        </div>
-                      </div>
-                      <div className="bg-teal-50 rounded-lg p-3 text-center">
-                        <div className="text-xs text-teal-600 font-medium">Consumo Máximo</div>
-                        <div className="text-lg font-bold text-teal-900">
-                          {Math.max(...getConsumoPorPeriodo().map(m => m.consumo)).toFixed(1)} L/100km
-                        </div>
-                      </div>
-                    </div>
-                  </>
-                ) : (
-                  <div className="text-center py-12">
-                    <FireIcon className="mx-auto h-16 w-16 text-gray-300 mb-4" />
-                    <p className="text-gray-600">No hay datos de consumo</p>
-                    <p className="text-sm text-gray-500 mt-2">
-                      {vehiculoSeleccionado 
-                        ? 'Se necesitan registros de kilometraje y repostajes con litros'
-                        : 'Selecciona un vehículo con datos completos'}
-                    </p>
-                  </div>
-                )}
-              </>
-            )}
+                        <div className="flex items-center gap-2 text-sm text-gray-700">
+                          <ChartBarIcon className="h-4 w-4 flex-shrink-0 text-purple-600" />
+                          <span className="truncate font-semibold">{coche.km_actual ? `${formatNumber(coche.km_actual)} km` : 'Sin datos'}</span>
           </div>
         </div>
 
-        {/* Vehículos Registrados */}
-        <div className="bg-white rounded-xl shadow-md border border-gray-100">
-          <div className="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
-            <h2 className="text-lg font-bold text-gray-900">Vehículos Registrados</h2>
-            <Link
-              href="/coches/gestion"
-              className="text-sm text-blue-600 hover:text-blue-700 font-medium"
-            >
-              Gestionar →
-            </Link>
-          </div>
-          
-            {isLoading ? (
-              <div className="p-8 text-center">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
-              <p className="mt-2 text-gray-600">Cargando vehículos...</p>
+                      <div className="flex gap-2">
+                        <Link
+                          href="/coches/kilometraje"
+                          className="flex-1 px-3 py-2 bg-white text-blue-600 border-2 border-blue-300 rounded-lg text-sm font-semibold hover:bg-blue-50 hover:border-blue-400 transition-all text-center"
+                        >
+                          Registrar KM
+                        </Link>
+                        <Link
+                          href="/repostajes/agregar"
+                          className="flex-1 px-3 py-2 bg-white text-orange-600 border-2 border-orange-300 rounded-lg text-sm font-semibold hover:bg-orange-50 hover:border-orange-400 transition-all text-center"
+                        >
+                          Repostar
+                        </Link>
+                      </div>
+                    </div>
+                  ))}
               </div>
-            ) : coches.length === 0 ? (
-            <div className="p-12 text-center">
-              <TruckIcon className="mx-auto h-16 w-16 text-gray-300 mb-4" />
-              <h3 className="text-lg font-medium text-gray-900 mb-2">No hay vehículos registrados</h3>
-              <p className="text-gray-500 mb-6">
-                Comienza agregando tu primer vehículo para empezar a usar AutoBoard.
-                </p>
-                <Link
-                  href="/coches/gestion"
-                className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-6 py-3 rounded-lg hover:from-blue-700 hover:to-indigo-700 transition-all duration-200 inline-flex items-center gap-2"
-                >
-                <PlusIcon className="h-5 w-5" />
-                  Agregar Primer Vehículo
-                </Link>
-              </div>
-            ) : (
-              <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gray-50">
-                    <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Vehículo
-                      </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Marca/Modelo
-                      </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Año
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Matrícula
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        KM Actual
-                      </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Estado
-                      </th>
-                    </tr>
-                  </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
-                  {coches.map((coche) => (
-                    <tr key={coche.id} className="hover:bg-gray-50 transition-colors">
-                      <td className="px-6 py-4">
-                        <div className="text-sm font-semibold text-gray-900">{coche.nombre}</div>
-                        </td>
-                      <td className="px-6 py-4 text-sm text-gray-900">
-                          {coche.marca && coche.modelo ? `${coche.marca} ${coche.modelo}` : "-"}
-                        </td>
-                      <td className="px-6 py-4 text-sm text-gray-900">
-                        {coche.anio || "-"}
-                      </td>
-                      <td className="px-6 py-4 text-sm text-gray-900">
-                        {coche.matricula || "-"}
-                      </td>
-                      <td className="px-6 py-4 text-sm text-gray-900">
-                          {coche.km_actual ? `${formatNumber(coche.km_actual)} km` : "-"}
-                        </td>
-                      <td className="px-6 py-4">
-                        <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-                          coche.km_actual ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
-                          }`}>
-                            {coche.km_actual ? 'Activo' : 'Sin datos'}
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
+            </div>
+          )}
         </div>
       </div>
     </div>
