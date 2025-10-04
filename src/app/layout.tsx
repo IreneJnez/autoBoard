@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import Sidebar from "@/components/Sidebar";
+import { AuthProvider } from "@/contexts/AuthContext";
+import AppLayout from "@/components/AppLayout";
+import AuthDebug from "@/components/AuthDebug";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -18,16 +20,16 @@ export const metadata: Metadata = {
   description: "Sistema completo de gestión de vehículos, kilometraje y mantenimientos preventivos",
   keywords: ["vehículos", "mantenimiento", "kilometraje", "gestión", "automóviles"],
   authors: [{ name: "AutoBoard Team" }],
-  viewport: "width=device-width, initial-scale=1",
   icons: {
-    icon: [
-      { url: '/favicon.svg', type: 'image/svg+xml' },
-      { url: '/favicon.ico', sizes: 'any' }
-    ],
-    apple: { url: '/favicon.svg', type: 'image/svg+xml' },
-    shortcut: '/favicon.ico',
+    icon: '/favicon.svg',
+    apple: '/favicon.svg',
   },
   manifest: '/site.webmanifest',
+};
+
+export const viewport = {
+  width: 'device-width',
+  initialScale: 1,
 };
 
 export default function RootLayout({
@@ -42,18 +44,16 @@ export default function RootLayout({
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <meta name="apple-mobile-web-app-title" content="AutoBoard" />
-        <link rel="apple-touch-icon" href="/favicon.svg" />
       </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <div className="flex min-h-screen">
-          <Sidebar />
-          <main className="flex-1 lg:ml-64 pt-16 lg:pt-0">
-            {children}
-          </main>
-        </div>
+        <AuthProvider>
+          <AppLayout>{children}</AppLayout>
+          <AuthDebug />
+        </AuthProvider>
       </body>
     </html>
   );
 }
+

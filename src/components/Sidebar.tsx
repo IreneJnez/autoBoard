@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   TruckIcon,
   WrenchIcon,
@@ -11,22 +11,39 @@ import {
   CalendarIcon,
   ChartBarIcon,
   Bars3Icon,
-  XMarkIcon
+  XMarkIcon,
+  ArrowRightOnRectangleIcon
 } from "@heroicons/react/24/outline";
 import AutoBoardLogo from "./AutoBoardLogo";
+import { useAuth } from "@/contexts/AuthContext";
 
 export default function Sidebar() {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
+  const { user, signOut } = useAuth();
+  const router = useRouter();
+
+  const handleSignOut = async () => {
+    try {
+      await signOut();
+      router.push('/');
+    } catch (error) {
+      console.error('Error al cerrar sesión:', error);
+    }
+  };
 
   const navigation = [
-    { name: "Dashboard", href: "/", icon: ChartBarIcon },
+    { name: "Dashboard", href: "/dashboard", icon: ChartBarIcon },
     { name: "Gestión de Vehículos", href: "/coches/gestion", icon: TruckIcon },
     { name: "Kilometraje", href: "/coches/kilometraje", icon: WrenchIcon },
     { name: "Repostajes", href: "/repostajes", icon: FireIcon },
     ...(process.env.NODE_ENV !== 'production' ? [
       { name: "Tipos de Mantenimiento", href: "/coches/tipos-mantenimiento", icon: CogIcon },
       { name: "Eventos", href: "/coches/eventos", icon: CalendarIcon }
+    ] : []),
+    // Mostrar administración solo si el usuario tiene permisos
+    ...(user && ['admin@autoboard.com', 'irene@autoboard.com'].includes(user.email || '') ? [
+      { name: "Administración", href: "/admin", icon: CogIcon }
     ] : [])
   ];
 
@@ -86,6 +103,34 @@ export default function Sidebar() {
             );
           })}
         </nav>
+
+        {/* User Info and Sign Out */}
+        <div className="absolute bottom-16 left-0 right-0 p-4 border-t border-gray-200">
+          {user && (
+            <div className="flex items-center gap-3 mb-3">
+              {user.user_metadata?.avatar_url && (
+                <img 
+                  src={user.user_metadata.avatar_url} 
+                  alt="Avatar" 
+                  className="h-8 w-8 rounded-full"
+                />
+              )}
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium text-gray-900 truncate">
+                  {user.user_metadata?.full_name || user.email}
+                </p>
+                <p className="text-xs text-gray-500 truncate">{user.email}</p>
+              </div>
+            </div>
+          )}
+          <button
+            onClick={handleSignOut}
+            className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-red-50 hover:text-red-700 transition-all duration-200"
+          >
+            <ArrowRightOnRectangleIcon className="h-5 w-5 text-gray-400" />
+            <span className="text-sm">Cerrar Sesión</span>
+          </button>
+        </div>
 
         {/* Footer */}
         <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-gray-200 bg-gradient-to-br from-blue-50 to-indigo-50">
