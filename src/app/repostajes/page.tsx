@@ -755,19 +755,19 @@ export default function RepostajesPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-8 py-4 sm:py-8">
         {/* Header */}
-        <div className="mb-8">
-          <div className="flex items-center justify-between">
+        <div className="mb-6 sm:mb-8">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">Repostajes</h1>
-              <p className="text-gray-600 mt-2">Registra y analiza el consumo de combustible</p>
+              <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Repostajes</h1>
+              <p className="text-sm sm:text-base text-gray-600 mt-1 sm:mt-2">Registra y analiza el consumo de combustible</p>
             </div>
             <Link
               href="/repostajes/agregar"
-              className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-6 py-3 rounded-lg hover:from-blue-700 hover:to-indigo-700 transition-all duration-200 flex items-center gap-2 shadow-lg hover:shadow-xl"
+              className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-4 sm:px-6 py-2 sm:py-3 rounded-lg hover:from-blue-700 hover:to-indigo-700 transition-all duration-200 flex items-center justify-center gap-2 shadow-lg hover:shadow-xl w-full sm:w-auto text-sm sm:text-base"
             >
-              <PlusIcon className="h-5 w-5" />
+              <PlusIcon className="h-4 w-4 sm:h-5 sm:w-5" />
               Agregar Repostaje
             </Link>
           </div>
@@ -775,10 +775,10 @@ export default function RepostajesPage() {
 
         {/* Métricas Principales */}
         {repostajes.length > 0 && (
-          <div className="mb-8">
+          <div className="mb-6 sm:mb-8">
             {hayFiltrosActivos && (
-              <div className="mb-3 flex items-center gap-2 text-sm">
-                <FunnelIcon className="h-4 w-4 text-blue-600" />
+              <div className="mb-3 flex items-center gap-2 text-xs sm:text-sm">
+                <FunnelIcon className="h-3 w-3 sm:h-4 sm:w-4 text-blue-600" />
                 <span className="text-blue-600 font-medium">
                   Métricas filtradas
                   {filtros.id_coche && coches.find(c => c.id === filtros.id_coche) && (
@@ -793,63 +793,63 @@ export default function RepostajesPage() {
               </div>
             )}
             
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           {/* Gasto Total */}
-              <div className={`bg-white rounded-lg shadow border p-4 ${hayFiltrosActivos ? 'border-blue-200' : 'border-gray-100'}`}>
+              <div className={`bg-white rounded-lg shadow border p-3 sm:p-4 ${hayFiltrosActivos ? 'border-blue-200' : 'border-gray-100'}`}>
             <div className="flex items-center justify-between">
-              <div>
+              <div className="min-w-0 flex-1">
                     <p className="text-xs font-medium text-gray-600 uppercase">Gasto Total</p>
-                    <p className="text-xl font-bold text-orange-600 mt-1">
+                    <p className="text-lg sm:text-xl font-bold text-orange-600 mt-1">
                   {formatCurrency(metricas.gastoTotal)}
                 </p>
               </div>
-                  <div className="bg-orange-100 p-2 rounded-lg">
-                    <BanknotesIcon className="h-6 w-6 text-orange-600" />
+                  <div className="bg-orange-100 p-1.5 sm:p-2 rounded-lg flex-shrink-0">
+                    <BanknotesIcon className="h-4 w-4 sm:h-6 sm:w-6 text-orange-600" />
               </div>
             </div>
           </div>
 
           {/* Consumo Medio */}
-              <div className={`bg-white rounded-lg shadow border p-4 ${hayFiltrosActivos ? 'border-blue-200' : 'border-gray-100'}`}>
+              <div className={`bg-white rounded-lg shadow border p-3 sm:p-4 ${hayFiltrosActivos ? 'border-blue-200' : 'border-gray-100'}`}>
             <div className="flex items-center justify-between">
-              <div>
+              <div className="min-w-0 flex-1">
                     <p className="text-xs font-medium text-gray-600 uppercase">Consumo Medio</p>
-                    <p className="text-xl font-bold text-red-600 mt-1">
+                    <p className="text-lg sm:text-xl font-bold text-red-600 mt-1">
                   {metricas.consumoMedio > 0 ? `${formatNumber(metricas.consumoMedio, 2)} L/100km` : 'N/A'}
                 </p>
               </div>
-                  <div className="bg-red-100 p-2 rounded-lg">
-                    <FireIcon className="h-6 w-6 text-red-600" />
+                  <div className="bg-red-100 p-1.5 sm:p-2 rounded-lg flex-shrink-0">
+                    <FireIcon className="h-4 w-4 sm:h-6 sm:w-6 text-red-600" />
               </div>
             </div>
           </div>
 
           {/* Precio Medio por Litro */}
-              <div className={`bg-white rounded-lg shadow border p-4 ${hayFiltrosActivos ? 'border-blue-200' : 'border-gray-100'}`}>
+              <div className={`bg-white rounded-lg shadow border p-3 sm:p-4 ${hayFiltrosActivos ? 'border-blue-200' : 'border-gray-100'}`}>
             <div className="flex items-center justify-between">
-              <div>
+              <div className="min-w-0 flex-1">
                     <p className="text-xs font-medium text-gray-600 uppercase">Precio Medio/Litro</p>
-                    <p className="text-xl font-bold text-blue-600 mt-1">
+                    <p className="text-lg sm:text-xl font-bold text-blue-600 mt-1">
                   {metricas.precioMedio > 0 ? `${formatNumber(metricas.precioMedio, 3)} €/L` : 'N/A'}
                 </p>
               </div>
-                  <div className="bg-blue-100 p-2 rounded-lg">
-                    <ChartBarIcon className="h-6 w-6 text-blue-600" />
+                  <div className="bg-blue-100 p-1.5 sm:p-2 rounded-lg flex-shrink-0">
+                    <ChartBarIcon className="h-4 w-4 sm:h-6 sm:w-6 text-blue-600" />
               </div>
             </div>
           </div>
 
           {/* Coste por Km */}
-              <div className={`bg-white rounded-lg shadow border p-4 ${hayFiltrosActivos ? 'border-blue-200' : 'border-gray-100'}`}>
+              <div className={`bg-white rounded-lg shadow border p-3 sm:p-4 ${hayFiltrosActivos ? 'border-blue-200' : 'border-gray-100'}`}>
             <div className="flex items-center justify-between">
-              <div>
+              <div className="min-w-0 flex-1">
                     <p className="text-xs font-medium text-gray-600 uppercase">Coste por Km</p>
-                    <p className="text-xl font-bold text-green-600 mt-1">
+                    <p className="text-lg sm:text-xl font-bold text-green-600 mt-1">
                   {metricas.costePorKm > 0 ? `${formatNumber(metricas.costePorKm, 3)} €/km` : 'N/A'}
                 </p>
               </div>
-                  <div className="bg-green-100 p-2 rounded-lg">
-                    <CurrencyEuroIcon className="h-6 w-6 text-green-600" />
+                  <div className="bg-green-100 p-1.5 sm:p-2 rounded-lg flex-shrink-0">
+                    <CurrencyEuroIcon className="h-4 w-4 sm:h-6 sm:w-6 text-green-600" />
               </div>
             </div>
           </div>
@@ -1115,21 +1115,21 @@ export default function RepostajesPage() {
 
         {/* Filtros */}
         {repostajes.length > 0 && (
-          <div className="bg-white rounded-lg shadow border border-gray-100 p-6 mb-6">
+          <div className="bg-white rounded-lg shadow border border-gray-100 p-4 sm:p-6 mb-4 sm:mb-6">
             <div className="flex items-center gap-2 mb-4">
-              <FunnelIcon className="h-5 w-5 text-gray-600" />
-              <h3 className="text-base font-semibold text-gray-900">Filtros</h3>
+              <FunnelIcon className="h-4 w-4 sm:h-5 sm:w-5 text-gray-600" />
+              <h3 className="text-sm sm:text-base font-semibold text-gray-900">Filtros</h3>
               {hayFiltrosActivos && (
                 <button
                   onClick={limpiarFiltros}
-                  className="ml-auto text-sm text-blue-600 hover:text-blue-700 font-medium"
+                  className="ml-auto text-xs sm:text-sm text-blue-600 hover:text-blue-700 font-medium"
                 >
                   Limpiar filtros
                 </button>
               )}
             </div>
             
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
               {/* Filtro por Vehículo */}
               <div>
                 <label htmlFor="filtro_coche" className="block text-sm font-medium text-gray-700 mb-2">
@@ -1210,10 +1210,10 @@ export default function RepostajesPage() {
 
         {/* List */}
         <div className="bg-white rounded-xl shadow-lg border border-gray-100">
-          <div className="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
-            <h3 className="text-lg font-semibold text-gray-900">Historial de Repostajes</h3>
+          <div className="px-4 sm:px-6 py-4 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <h3 className="text-base sm:text-lg font-semibold text-gray-900">Historial de Repostajes</h3>
             {repostajes.length > 0 && (
-              <span className="text-sm text-gray-500">
+              <span className="text-xs sm:text-sm text-gray-500">
                 {hayFiltrosActivos 
                   ? `${repostajesFiltrados.length} de ${repostajes.length} ${repostajes.length === 1 ? 'registro' : 'registros'}`
                   : `${repostajes.length} ${repostajes.length === 1 ? 'registro' : 'registros'} total${repostajes.length !== 1 ? 'es' : ''}`
@@ -1258,92 +1258,159 @@ export default function RepostajesPage() {
             </div>
           ) : (
             <>
-            <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gray-50">
-                  <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Fecha
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Vehículo
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Gasolinera
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Litros
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      €/Litro
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Km Actual
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Costo Real
-                    </th>
-                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Acciones
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
-                    {repostajesPaginados.map((repostaje) => {
-                      const precioCalculado = repostaje.litros && repostaje.litros > 0 
-                        ? repostaje.costo_real / repostaje.litros 
-                        : null;
-                    return (
-                      <tr key={repostaje.id} className="hover:bg-gray-50 transition-colors">
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                          {new Date(repostaje.fecha).toLocaleDateString('es-ES')}
-                        </td>
-                        <td className="px-6 py-4 text-sm text-gray-900">
-                          <div className="font-medium">{repostaje.coche?.nombre}</div>
-                          {repostaje.coche?.marca && repostaje.coche?.modelo && (
-                            <div className="text-xs text-gray-500">
-                              {repostaje.coche.marca} {repostaje.coche.modelo}
-                            </div>
-                          )}
-                        </td>
-                        <td className="px-6 py-4 text-sm text-gray-900">
-                          {repostaje.gasolinera || "-"}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                            {repostaje.litros ? `${formatNumber(repostaje.litros)} L` : "-"}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                            {precioCalculado ? `${formatNumber(precioCalculado, 3)} €` : "-"}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                          {formatNumber(repostaje.km_actual, 0)} km
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-orange-600">
-                          {formatCurrency(repostaje.costo_real)}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                          <div className="flex justify-end gap-2">
-                            <button
-                              onClick={() => handleEdit(repostaje)}
-                              className="text-blue-600 hover:text-blue-900 p-1 rounded hover:bg-blue-50 transition-colors"
-                              title="Editar"
-                            >
-                              <PencilIcon className="h-4 w-4" />
-                            </button>
+              {/* Desktop Table */}
+              <div className="hidden lg:block overflow-x-auto">
+                <table className="min-w-full divide-y divide-gray-200">
+                  <thead className="bg-gray-50">
+                    <tr>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Fecha
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Vehículo
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Gasolinera
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Litros
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        €/Litro
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Km Actual
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Costo Real
+                      </th>
+                      <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Acciones
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="bg-white divide-y divide-gray-200">
+                      {repostajesPaginados.map((repostaje) => {
+                        const precioCalculado = repostaje.litros && repostaje.litros > 0 
+                          ? repostaje.costo_real / repostaje.litros 
+                          : null;
+                      return (
+                        <tr key={repostaje.id} className="hover:bg-gray-50 transition-colors">
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                            {new Date(repostaje.fecha).toLocaleDateString('es-ES')}
+                          </td>
+                          <td className="px-6 py-4 text-sm text-gray-900">
+                            <div className="font-medium">{repostaje.coche?.nombre}</div>
+                            {repostaje.coche?.marca && repostaje.coche?.modelo && (
+                              <div className="text-xs text-gray-500">
+                                {repostaje.coche.marca} {repostaje.coche.modelo}
+                              </div>
+                            )}
+                          </td>
+                          <td className="px-6 py-4 text-sm text-gray-900">
+                            {repostaje.gasolinera || "-"}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                              {repostaje.litros ? `${formatNumber(repostaje.litros)} L` : "-"}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                              {precioCalculado ? `${formatNumber(precioCalculado, 3)} €` : "-"}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                            {formatNumber(repostaje.km_actual, 0)} km
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-orange-600">
+                            {formatCurrency(repostaje.costo_real)}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                            <div className="flex justify-end gap-2">
                               <button
-                                onClick={() => handleDeleteClick(repostaje)}
-                                className="text-red-600 hover:text-red-900 p-1 rounded hover:bg-red-50 transition-colors"
-                                title="Eliminar"
+                                onClick={() => handleEdit(repostaje)}
+                                className="text-blue-600 hover:text-blue-900 p-1 rounded hover:bg-blue-50 transition-colors"
+                                title="Editar"
                               >
-                                <TrashIcon className="h-4 w-4" />
+                                <PencilIcon className="h-4 w-4" />
                               </button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+                                <button
+                                  onClick={() => handleDeleteClick(repostaje)}
+                                  className="text-red-600 hover:text-red-900 p-1 rounded hover:bg-red-50 transition-colors"
+                                  title="Eliminar"
+                                >
+                                  <TrashIcon className="h-4 w-4" />
+                                </button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Mobile Cards */}
+              <div className="lg:hidden p-4 space-y-4">
+                {repostajesPaginados.map((repostaje) => {
+                  const precioCalculado = repostaje.litros && repostaje.litros > 0 
+                    ? repostaje.costo_real / repostaje.litros 
+                    : null;
+                  return (
+                    <div key={repostaje.id} className="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                      <div className="flex items-start justify-between mb-3">
+                        <div className="flex-1 min-w-0">
+                          <h4 className="text-base font-semibold text-gray-900 truncate">{repostaje.coche?.nombre}</h4>
+                          {repostaje.coche?.marca && repostaje.coche?.modelo && (
+                            <p className="text-sm text-gray-600 truncate">
+                              {repostaje.coche.marca} {repostaje.coche.modelo}
+                            </p>
+                          )}
+                        </div>
+                        <div className="flex gap-1 ml-2">
+                          <button
+                            onClick={() => handleEdit(repostaje)}
+                            className="text-blue-600 hover:text-blue-900 p-1 rounded hover:bg-blue-100 transition-colors"
+                            title="Editar"
+                          >
+                            <PencilIcon className="h-4 w-4" />
+                          </button>
+                          <button
+                            onClick={() => handleDeleteClick(repostaje)}
+                            className="text-red-600 hover:text-red-900 p-1 rounded hover:bg-red-100 transition-colors"
+                            title="Eliminar"
+                          >
+                            <TrashIcon className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </div>
+                      
+                      <div className="grid grid-cols-2 gap-3 text-sm">
+                        <div>
+                          <span className="text-gray-500">Fecha:</span>
+                          <span className="ml-1 text-gray-900">{new Date(repostaje.fecha).toLocaleDateString('es-ES')}</span>
+                        </div>
+                        <div>
+                          <span className="text-gray-500">Gasolinera:</span>
+                          <span className="ml-1 text-gray-900 truncate">{repostaje.gasolinera || "-"}</span>
+                        </div>
+                        <div>
+                          <span className="text-gray-500">Litros:</span>
+                          <span className="ml-1 text-gray-900">{repostaje.litros ? `${formatNumber(repostaje.litros)} L` : "-"}</span>
+                        </div>
+                        <div>
+                          <span className="text-gray-500">€/Litro:</span>
+                          <span className="ml-1 text-gray-900 font-semibold">{precioCalculado ? `${formatNumber(precioCalculado, 3)} €` : "-"}</span>
+                        </div>
+                        <div>
+                          <span className="text-gray-500">Km Actual:</span>
+                          <span className="ml-1 text-gray-900">{formatNumber(repostaje.km_actual, 0)} km</span>
+                        </div>
+                        <div>
+                          <span className="text-gray-500">Costo:</span>
+                          <span className="ml-1 text-orange-600 font-semibold">{formatCurrency(repostaje.costo_real)}</span>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
 
               {/* Paginación */}

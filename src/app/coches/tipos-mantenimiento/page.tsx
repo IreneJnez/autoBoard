@@ -239,43 +239,46 @@ export default function TiposMantenimientoPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-8 py-4 sm:py-8">
         {/* Header */}
-        <div className="mb-8">
-          <div className="flex items-center gap-4 mb-4">
+        <div className="mb-6 sm:mb-8">
+          <div className="flex items-center gap-2 sm:gap-4 mb-4">
             <Link
               href="/coches"
-              className="flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors"
+              className="flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors text-sm sm:text-base"
             >
-              <ArrowLeftIcon className="h-5 w-5" />
-              Volver a Gestión de Coches
+              <ArrowLeftIcon className="h-4 w-4 sm:h-5 sm:w-5" />
+              <span className="hidden sm:inline">Volver a Gestión de Coches</span>
+              <span className="sm:hidden">Volver</span>
             </Link>
           </div>
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">Tipos de Mantenimiento</h1>
-              <p className="text-gray-600 mt-2">Gestiona los tipos de mantenimiento para tus vehículos</p>
+              <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Tipos de Mantenimiento</h1>
+              <p className="text-sm sm:text-base text-gray-600 mt-1 sm:mt-2">Gestiona los tipos de mantenimiento para tus vehículos</p>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
               <button
                 onClick={() => setShowMaintenanceLoader(true)}
-                className="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition-colors flex items-center gap-2"
+                className="bg-purple-600 text-white px-3 sm:px-4 py-2 rounded-lg hover:bg-purple-700 transition-colors flex items-center justify-center gap-2 text-sm sm:text-base"
               >
-                <WrenchScrewdriverIcon className="h-5 w-5" />
-                Cargar Recomendados
+                <WrenchScrewdriverIcon className="h-4 w-4 sm:h-5 sm:w-5" />
+                <span className="hidden sm:inline">Cargar Recomendados</span>
+                <span className="sm:hidden">Cargar</span>
               </button>
               <button
                 onClick={() => setShowImporter(!showImporter)}
-                className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2"
+                className="bg-blue-600 text-white px-3 sm:px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center gap-2 text-sm sm:text-base"
               >
-                <DocumentArrowUpIcon className="h-5 w-5" />
-                {showImporter ? "Ocultar Importador" : "Importar Excel"}
+                <DocumentArrowUpIcon className="h-4 w-4 sm:h-5 sm:w-5" />
+                <span className="hidden sm:inline">{showImporter ? "Ocultar Importador" : "Importar Excel"}</span>
+                <span className="sm:hidden">Importar</span>
               </button>
               <button
                 onClick={() => setShowForm(true)}
-                className="bg-teal-600 text-white px-4 py-2 rounded-lg hover:bg-teal-700 transition-colors flex items-center gap-2"
+                className="bg-teal-600 text-white px-3 sm:px-4 py-2 rounded-lg hover:bg-teal-700 transition-colors flex items-center justify-center gap-2 text-sm sm:text-base"
               >
-                <PlusIcon className="h-5 w-5" />
+                <PlusIcon className="h-4 w-4 sm:h-5 sm:w-5" />
                 Agregar Tipo
               </button>
             </div>
@@ -297,12 +300,12 @@ export default function TiposMantenimientoPage() {
 
         {/* Form */}
         {showForm && (
-          <div className="bg-white rounded-lg shadow p-6 mb-8">
-            <h2 className="text-xl font-semibold mb-4">
+          <div className="bg-white rounded-lg shadow p-4 sm:p-6 mb-6 sm:mb-8">
+            <h2 className="text-lg sm:text-xl font-semibold mb-4">
               {editingTipo ? "Editar Tipo de Mantenimiento" : "Agregar Tipo de Mantenimiento"}
             </h2>
             <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                 <div>
                   <label htmlFor="nombre" className="block text-sm font-medium text-gray-700 mb-1">
                     Nombre *
@@ -312,7 +315,7 @@ export default function TiposMantenimientoPage() {
                     id="nombre"
                     value={formData.nombre}
                     onChange={(e) => setFormData({ ...formData, nombre: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm sm:text-base"
                     placeholder="Ej: Cambio de aceite"
                     required
                   />
@@ -327,7 +330,7 @@ export default function TiposMantenimientoPage() {
                     id="sistema"
                     value={formData.sistema}
                     onChange={(e) => setFormData({ ...formData, sistema: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm sm:text-base"
                     placeholder="Ej: Motor, Frenos, etc."
                   />
                 </div>
@@ -341,13 +344,13 @@ export default function TiposMantenimientoPage() {
                   id="descripcion"
                   value={formData.descripcion}
                   onChange={(e) => setFormData({ ...formData, descripcion: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm sm:text-base"
                   rows={3}
                   placeholder="Descripción detallada del mantenimiento..."
                 />
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                 <div>
                   <label htmlFor="intervalo_km" className="block text-sm font-medium text-gray-700 mb-1">
                     Intervalo en km (opcional)
@@ -357,7 +360,7 @@ export default function TiposMantenimientoPage() {
                     id="intervalo_km"
                     value={formData.intervalo_km}
                     onChange={(e) => setFormData({ ...formData, intervalo_km: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm sm:text-base"
                     min="0"
                     placeholder="Ej: 10000"
                   />
@@ -372,7 +375,7 @@ export default function TiposMantenimientoPage() {
                     id="intervalo_meses"
                     value={formData.intervalo_meses}
                     onChange={(e) => setFormData({ ...formData, intervalo_meses: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm sm:text-base"
                     min="0"
                     placeholder="Ej: 12"
                   />
@@ -387,22 +390,22 @@ export default function TiposMantenimientoPage() {
                   onChange={(e) => setFormData({ ...formData, orientativo: e.target.checked })}
                   className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
                 />
-                <label htmlFor="orientativo" className="ml-2 block text-sm text-gray-900">
+                <label htmlFor="orientativo" className="ml-2 block text-xs sm:text-sm text-gray-900">
                   Es orientativo (no obligatorio)
                 </label>
               </div>
 
-              <div className="flex gap-3">
+              <div className="flex flex-col sm:flex-row gap-3">
                 <button
                   type="submit"
-                  className="bg-teal-600 text-white px-4 py-2 rounded-md hover:bg-teal-700 transition-colors"
+                  className="bg-teal-600 text-white px-4 py-2 rounded-md hover:bg-teal-700 transition-colors text-sm sm:text-base"
                 >
                   {editingTipo ? "Actualizar" : "Guardar"}
                 </button>
                 <button
                   type="button"
                   onClick={handleCancel}
-                  className="bg-gray-300 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-400 transition-colors"
+                  className="bg-gray-300 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-400 transition-colors text-sm sm:text-base"
                 >
                   Cancelar
                 </button>
@@ -413,16 +416,16 @@ export default function TiposMantenimientoPage() {
 
         {/* List */}
         <div className="bg-white rounded-lg shadow">
-          <div className="px-6 py-4 border-b border-gray-200">
-            <h3 className="text-lg font-medium text-gray-900">Lista de Tipos de Mantenimiento</h3>
+          <div className="px-4 sm:px-6 py-4 border-b border-gray-200">
+            <h3 className="text-base sm:text-lg font-medium text-gray-900">Lista de Tipos de Mantenimiento</h3>
           </div>
           {isLoading ? (
-            <div className="p-6 text-center text-gray-500">Cargando...</div>
+            <div className="p-6 text-center text-gray-500 text-sm sm:text-base">Cargando...</div>
           ) : tiposMantenimiento.length === 0 ? (
-            <div className="p-12 text-center">
-              <CogIcon className="mx-auto h-12 w-12 text-gray-400" />
-              <h3 className="mt-2 text-sm font-medium text-gray-900">No hay tipos de mantenimiento</h3>
-              <p className="mt-1 text-sm text-gray-500">
+            <div className="p-8 sm:p-12 text-center">
+              <CogIcon className="mx-auto h-10 w-10 sm:h-12 sm:w-12 text-gray-400" />
+              <h3 className="mt-2 text-sm sm:text-base font-medium text-gray-900">No hay tipos de mantenimiento</h3>
+              <p className="mt-1 text-xs sm:text-sm text-gray-500">
                 Comienza agregando el primer tipo de mantenimiento.
               </p>
               <div className="mt-6">
@@ -435,81 +438,141 @@ export default function TiposMantenimientoPage() {
               </div>
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gray-50">
-                  <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Nombre
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Descripción
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Sistema
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Intervalo KM
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Intervalo Meses
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Orientativo
-                    </th>
-                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Acciones
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
-                  {tiposMantenimiento.map((tipo) => (
-                    <tr key={tipo.id} className="hover:bg-gray-50">
-                      <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                        {tipo.nombre}
-                      </td>
-                      <td className="px-6 py-4 text-sm text-gray-900">
-                        {tipo.descripcion || "-"}
-                      </td>
-                      <td className="px-6 py-4 text-sm text-gray-900">
-                        {tipo.sistema || "-"}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                        {tipo.intervalo_km ? `${formatNumber(tipo.intervalo_km)} km` : "-"}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                        {tipo.intervalo_meses ? `${tipo.intervalo_meses} meses` : "-"}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                        <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-                          tipo.orientativo 
-                            ? 'bg-yellow-100 text-yellow-800' 
-                            : 'bg-green-100 text-green-800'
-                        }`}>
-                          {tipo.orientativo ? 'Sí' : 'No'}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                        <div className="flex justify-end gap-2">
-                          <button
-                            onClick={() => handleEdit(tipo)}
-                            className="text-blue-600 hover:text-blue-900"
-                          >
-                            <PencilIcon className="h-4 w-4" />
-                          </button>
-                          <button
-                            onClick={() => handleDeleteClick(tipo)}
-                            className="text-red-600 hover:text-red-900"
-                          >
-                            <TrashIcon className="h-4 w-4" />
-                          </button>
-                        </div>
-                      </td>
+            <>
+              {/* Desktop Table */}
+              <div className="hidden lg:block overflow-x-auto">
+                <table className="min-w-full divide-y divide-gray-200">
+                  <thead className="bg-gray-50">
+                    <tr>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Nombre
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Descripción
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Sistema
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Intervalo KM
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Intervalo Meses
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Orientativo
+                      </th>
+                      <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Acciones
+                      </th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody className="bg-white divide-y divide-gray-200">
+                    {tiposMantenimiento.map((tipo) => (
+                      <tr key={tipo.id} className="hover:bg-gray-50">
+                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                          {tipo.nombre}
+                        </td>
+                        <td className="px-6 py-4 text-sm text-gray-900">
+                          {tipo.descripcion || "-"}
+                        </td>
+                        <td className="px-6 py-4 text-sm text-gray-900">
+                          {tipo.sistema || "-"}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                          {tipo.intervalo_km ? `${formatNumber(tipo.intervalo_km)} km` : "-"}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                          {tipo.intervalo_meses ? `${tipo.intervalo_meses} meses` : "-"}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                          <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
+                            tipo.orientativo 
+                              ? 'bg-yellow-100 text-yellow-800' 
+                              : 'bg-green-100 text-green-800'
+                          }`}>
+                            {tipo.orientativo ? 'Sí' : 'No'}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                          <div className="flex justify-end gap-2">
+                            <button
+                              onClick={() => handleEdit(tipo)}
+                              className="text-blue-600 hover:text-blue-900 p-1 rounded hover:bg-blue-50 transition-colors"
+                            >
+                              <PencilIcon className="h-4 w-4" />
+                            </button>
+                            <button
+                              onClick={() => handleDeleteClick(tipo)}
+                              className="text-red-600 hover:text-red-900 p-1 rounded hover:bg-red-50 transition-colors"
+                            >
+                              <TrashIcon className="h-4 w-4" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Mobile Cards */}
+              <div className="lg:hidden p-4 space-y-4">
+                {tiposMantenimiento.map((tipo) => (
+                  <div key={tipo.id} className="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                    <div className="flex items-start justify-between mb-3">
+                      <div className="flex-1 min-w-0">
+                        <h4 className="text-base font-semibold text-gray-900 truncate">{tipo.nombre}</h4>
+                        {tipo.sistema && (
+                          <p className="text-sm text-gray-600 truncate">{tipo.sistema}</p>
+                        )}
+                      </div>
+                      <div className="flex gap-1 ml-2">
+                        <button
+                          onClick={() => handleEdit(tipo)}
+                          className="text-blue-600 hover:text-blue-900 p-1 rounded hover:bg-blue-100 transition-colors"
+                          title="Editar"
+                        >
+                          <PencilIcon className="h-4 w-4" />
+                        </button>
+                        <button
+                          onClick={() => handleDeleteClick(tipo)}
+                          className="text-red-600 hover:text-red-900 p-1 rounded hover:bg-red-100 transition-colors"
+                          title="Eliminar"
+                        >
+                          <TrashIcon className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </div>
+                    
+                    {tipo.descripcion && (
+                      <p className="text-sm text-gray-700 mb-3 line-clamp-2">{tipo.descripcion}</p>
+                    )}
+                    
+                    <div className="grid grid-cols-2 gap-3 text-sm">
+                      <div>
+                        <span className="text-gray-500">Intervalo KM:</span>
+                        <span className="ml-1 text-gray-900">{tipo.intervalo_km ? `${formatNumber(tipo.intervalo_km)} km` : "-"}</span>
+                      </div>
+                      <div>
+                        <span className="text-gray-500">Intervalo Meses:</span>
+                        <span className="ml-1 text-gray-900">{tipo.intervalo_meses ? `${tipo.intervalo_meses} meses` : "-"}</span>
+                      </div>
+                    </div>
+                    
+                    <div className="mt-3">
+                      <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
+                        tipo.orientativo 
+                          ? 'bg-yellow-100 text-yellow-800' 
+                          : 'bg-green-100 text-green-800'
+                      }`}>
+                        {tipo.orientativo ? 'Orientativo' : 'Obligatorio'}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </>
           )}
         </div>
 

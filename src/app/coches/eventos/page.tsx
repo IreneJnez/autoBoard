@@ -395,36 +395,38 @@ export default function EventosCochePage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-8 py-4 sm:py-8">
         {/* Header */}
-        <div className="mb-8">
-          <div className="flex items-center gap-4 mb-4">
+        <div className="mb-6 sm:mb-8">
+          <div className="flex items-center gap-2 sm:gap-4 mb-4">
             <Link
               href="/coches"
-              className="flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors"
+              className="flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors text-sm sm:text-base"
             >
-              <ArrowLeftIcon className="h-5 w-5" />
-              Volver a Gestión de Coches
+              <ArrowLeftIcon className="h-4 w-4 sm:h-5 sm:w-5" />
+              <span className="hidden sm:inline">Volver a Gestión de Coches</span>
+              <span className="sm:hidden">Volver</span>
             </Link>
           </div>
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">Eventos de Coches</h1>
-              <p className="text-gray-600 mt-2">Gestiona mantenimientos y reparaciones de tus vehículos</p>
+              <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Eventos de Coches</h1>
+              <p className="text-sm sm:text-base text-gray-600 mt-1 sm:mt-2">Gestiona mantenimientos y reparaciones de tus vehículos</p>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
               <button
                 onClick={() => setShowImporter(!showImporter)}
-                className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2"
+                className="bg-blue-600 text-white px-3 sm:px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center gap-2 text-sm sm:text-base"
               >
-                <DocumentArrowUpIcon className="h-5 w-5" />
-                {showImporter ? "Ocultar Importador" : "Importar Excel"}
+                <DocumentArrowUpIcon className="h-4 w-4 sm:h-5 sm:w-5" />
+                <span className="hidden sm:inline">{showImporter ? "Ocultar Importador" : "Importar Excel"}</span>
+                <span className="sm:hidden">Importar</span>
               </button>
               <button
                 onClick={() => setShowForm(true)}
-                className="bg-teal-600 text-white px-4 py-2 rounded-lg hover:bg-teal-700 transition-colors flex items-center gap-2"
+                className="bg-teal-600 text-white px-3 sm:px-4 py-2 rounded-lg hover:bg-teal-700 transition-colors flex items-center justify-center gap-2 text-sm sm:text-base"
               >
-                <PlusIcon className="h-5 w-5" />
+                <PlusIcon className="h-4 w-4 sm:h-5 sm:w-5" />
                 Agregar Evento
               </button>
             </div>
@@ -445,12 +447,12 @@ export default function EventosCochePage() {
         )}
 
         {/* Filtros */}
-        <div className="bg-white rounded-lg shadow p-6 mb-8">
+        <div className="bg-white rounded-lg shadow p-4 sm:p-6 mb-6 sm:mb-8">
           <div className="flex items-center gap-2 mb-4">
-            <FunnelIcon className="h-5 w-5 text-gray-600" />
-            <h3 className="text-lg font-medium text-gray-900">Filtros</h3>
+            <FunnelIcon className="h-4 w-4 sm:h-5 sm:w-5 text-gray-600" />
+            <h3 className="text-sm sm:text-lg font-medium text-gray-900">Filtros</h3>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
             <div>
               <label htmlFor="filtroCoche" className="block text-sm font-medium text-gray-700 mb-1">
                 Filtrar por Coche
@@ -459,7 +461,7 @@ export default function EventosCochePage() {
                 id="filtroCoche"
                 value={filtroCoche}
                 onChange={(e) => setFiltroCoche(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm sm:text-base"
               >
                 <option value="">Todos los coches</option>
                 {coches.map((coche) => (
@@ -478,7 +480,7 @@ export default function EventosCochePage() {
                 id="filtroEstado"
                 value={filtroEstado}
                 onChange={(e) => setFiltroEstado(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm sm:text-base"
               >
                 <option value="">Todos los estados</option>
                 <option value="pendiente">Pendiente</option>
@@ -491,12 +493,12 @@ export default function EventosCochePage() {
 
         {/* Form */}
         {showForm && (
-          <div className="bg-white rounded-lg shadow p-6 mb-8">
-            <h2 className="text-xl font-semibold mb-4">
+          <div className="bg-white rounded-lg shadow p-4 sm:p-6 mb-6 sm:mb-8">
+            <h2 className="text-lg sm:text-xl font-semibold mb-4">
               {editingEvento ? "Editar Evento" : "Agregar Evento"}
             </h2>
             <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                 <div>
                   <label htmlFor="id_coche" className="block text-sm font-medium text-gray-700 mb-1">
                     Coche *
@@ -505,7 +507,7 @@ export default function EventosCochePage() {
                     id="id_coche"
                     value={formData.id_coche}
                     onChange={(e) => setFormData({ ...formData, id_coche: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm sm:text-base"
                     required
                   >
                     <option value="">Seleccionar coche</option>
@@ -529,7 +531,7 @@ export default function EventosCochePage() {
                       tipo_evento: e.target.value as "mantenimiento" | "reparacion",
                       id_tipo_mantenimiento: "" // Reset cuando cambia el tipo
                     })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm sm:text-base"
                     required
                   >
                     <option value="mantenimiento">Mantenimiento</option>
@@ -547,7 +549,7 @@ export default function EventosCochePage() {
                     id="id_tipo_mantenimiento"
                     value={formData.id_tipo_mantenimiento}
                     onChange={(e) => setFormData({ ...formData, id_tipo_mantenimiento: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm sm:text-base"
                     required
                   >
                     <option value="">Seleccionar tipo de mantenimiento</option>
@@ -560,7 +562,7 @@ export default function EventosCochePage() {
                 </div>
               )}
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                 <div>
                   <label htmlFor="estado" className="block text-sm font-medium text-gray-700 mb-1">
                     Estado *
@@ -569,7 +571,7 @@ export default function EventosCochePage() {
                     id="estado"
                     value={formData.estado}
                     onChange={(e) => setFormData({ ...formData, estado: e.target.value as "pendiente" | "realizado" | "omitido" })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm sm:text-base"
                     required
                   >
                     <option value="pendiente">Pendiente</option>
@@ -587,13 +589,13 @@ export default function EventosCochePage() {
                     id="proveedor"
                     value={formData.proveedor}
                     onChange={(e) => setFormData({ ...formData, proveedor: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm sm:text-base"
                     placeholder="Taller, concesionario, etc."
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                 <div>
                   <label htmlFor="fecha_programada" className="block text-sm font-medium text-gray-700 mb-1">
                     Fecha Programada (opcional)
@@ -603,7 +605,7 @@ export default function EventosCochePage() {
                     id="fecha_programada"
                     value={formData.fecha_programada}
                     onChange={(e) => setFormData({ ...formData, fecha_programada: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm sm:text-base"
                   />
                 </div>
 
@@ -616,14 +618,14 @@ export default function EventosCochePage() {
                     id="km_programado"
                     value={formData.km_programado}
                     onChange={(e) => setFormData({ ...formData, km_programado: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm sm:text-base"
                     min="0"
                     placeholder="Ej: 50000"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                 <div>
                   <label htmlFor="fecha_realizado" className="block text-sm font-medium text-gray-700 mb-1">
                     Fecha Realizado (opcional)
@@ -633,7 +635,7 @@ export default function EventosCochePage() {
                     id="fecha_realizado"
                     value={formData.fecha_realizado}
                     onChange={(e) => setFormData({ ...formData, fecha_realizado: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm sm:text-base"
                   />
                 </div>
 
@@ -646,7 +648,7 @@ export default function EventosCochePage() {
                     id="km_realizado"
                     value={formData.km_realizado}
                     onChange={(e) => setFormData({ ...formData, km_realizado: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm sm:text-base"
                     min="0"
                     placeholder="Ej: 48500"
                   />
@@ -662,7 +664,7 @@ export default function EventosCochePage() {
                   id="monto"
                   value={formData.monto}
                   onChange={(e) => setFormData({ ...formData, monto: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm sm:text-base"
                   step="0.01"
                   min="0"
                   placeholder="0.00"
@@ -677,23 +679,23 @@ export default function EventosCochePage() {
                   id="notas"
                   value={formData.notas}
                   onChange={(e) => setFormData({ ...formData, notas: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm sm:text-base"
                   rows={3}
                   placeholder="Notas adicionales sobre el evento..."
                 />
               </div>
 
-              <div className="flex gap-3">
+              <div className="flex flex-col sm:flex-row gap-3">
                 <button
                   type="submit"
-                  className="bg-teal-600 text-white px-4 py-2 rounded-md hover:bg-teal-700 transition-colors"
+                  className="bg-teal-600 text-white px-4 py-2 rounded-md hover:bg-teal-700 transition-colors text-sm sm:text-base"
                 >
                   {editingEvento ? "Actualizar" : "Guardar"}
                 </button>
                 <button
                   type="button"
                   onClick={handleCancel}
-                  className="bg-gray-300 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-400 transition-colors"
+                  className="bg-gray-300 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-400 transition-colors text-sm sm:text-base"
                 >
                   Cancelar
                 </button>
@@ -704,16 +706,16 @@ export default function EventosCochePage() {
 
         {/* List */}
         <div className="bg-white rounded-lg shadow">
-          <div className="px-6 py-4 border-b border-gray-200">
-            <h3 className="text-lg font-medium text-gray-900">Lista de Eventos</h3>
+          <div className="px-4 sm:px-6 py-4 border-b border-gray-200">
+            <h3 className="text-base sm:text-lg font-medium text-gray-900">Lista de Eventos</h3>
           </div>
           {isLoading ? (
-            <div className="p-6 text-center text-gray-500">Cargando...</div>
+            <div className="p-6 text-center text-gray-500 text-sm sm:text-base">Cargando...</div>
           ) : eventos.length === 0 ? (
-            <div className="p-12 text-center">
-              <CalendarIcon className="mx-auto h-12 w-12 text-gray-400" />
-              <h3 className="mt-2 text-sm font-medium text-gray-900">No hay eventos</h3>
-              <p className="mt-1 text-sm text-gray-500">
+            <div className="p-8 sm:p-12 text-center">
+              <CalendarIcon className="mx-auto h-10 w-10 sm:h-12 sm:w-12 text-gray-400" />
+              <h3 className="mt-2 text-sm sm:text-base font-medium text-gray-900">No hay eventos</h3>
+              <p className="mt-1 text-xs sm:text-sm text-gray-500">
                 Comienza agregando el primer evento de mantenimiento o reparación.
               </p>
               <div className="mt-6">
@@ -726,122 +728,230 @@ export default function EventosCochePage() {
               </div>
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gray-50">
-                  <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Coche
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Tipo
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Mantenimiento/Reparación
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Fechas
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Kilometraje
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Monto
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Estado
-                    </th>
-                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Acciones
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
-                  {eventos.map((evento) => (
-                    <tr key={evento.id} className="hover:bg-gray-50">
-                      <td className="px-6 py-4 text-sm text-gray-900">
-                        <div>
-                          <div className="font-medium">{evento.coche?.nombre}</div>
-                          {evento.coche?.marca && evento.coche?.modelo && (
-                            <div className="text-xs text-gray-500">
-                              {evento.coche.marca} {evento.coche.modelo}
-                            </div>
-                          )}
-                        </div>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+            <>
+              {/* Desktop Table */}
+              <div className="hidden lg:block overflow-x-auto">
+                <table className="min-w-full divide-y divide-gray-200">
+                  <thead className="bg-gray-50">
+                    <tr>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Coche
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Tipo
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Mantenimiento/Reparación
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Fechas
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Kilometraje
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Monto
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Estado
+                      </th>
+                      <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Acciones
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="bg-white divide-y divide-gray-200">
+                    {eventos.map((evento) => (
+                      <tr key={evento.id} className="hover:bg-gray-50">
+                        <td className="px-6 py-4 text-sm text-gray-900">
+                          <div>
+                            <div className="font-medium">{evento.coche?.nombre}</div>
+                            {evento.coche?.marca && evento.coche?.modelo && (
+                              <div className="text-xs text-gray-500">
+                                {evento.coche.marca} {evento.coche.modelo}
+                              </div>
+                            )}
+                          </div>
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                          <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getTipoEventoColor(evento.tipo_evento)}`}>
+                            {evento.tipo_evento === 'mantenimiento' ? 'Mantenimiento' : 'Reparación'}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4 text-sm text-gray-900">
+                          {evento.tipo_evento === 'mantenimiento' 
+                            ? evento.tipo_mantenimiento?.nombre || '-'
+                            : evento.notas || '-'
+                          }
+                        </td>
+                        <td className="px-6 py-4 text-sm text-gray-900">
+                          <div className="space-y-1">
+                            {evento.fecha_programada && (
+                              <div>
+                                <span className="text-xs text-gray-500">Programado:</span>
+                                <div>{new Date(evento.fecha_programada).toLocaleDateString('es-ES')}</div>
+                              </div>
+                            )}
+                            {evento.fecha_realizado && (
+                              <div>
+                                <span className="text-xs text-gray-500">Realizado:</span>
+                                <div>{new Date(evento.fecha_realizado).toLocaleDateString('es-ES')}</div>
+                              </div>
+                            )}
+                          </div>
+                        </td>
+                        <td className="px-6 py-4 text-sm text-gray-900">
+                          <div className="space-y-1">
+                            {evento.km_programado && (
+                              <div>
+                                <span className="text-xs text-gray-500">Programado:</span>
+                                <div>{formatNumber(evento.km_programado)} km</div>
+                              </div>
+                            )}
+                            {evento.km_realizado && (
+                              <div>
+                                <span className="text-xs text-gray-500">Realizado:</span>
+                                <div>{formatNumber(evento.km_realizado)} km</div>
+                              </div>
+                            )}
+                          </div>
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                          {evento.monto ? formatCurrency(evento.monto) : "-"}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                          <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getEstadoColor(evento.estado)}`}>
+                            {evento.estado === 'pendiente' ? 'Pendiente' : 
+                             evento.estado === 'realizado' ? 'Realizado' : 'Omitido'}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                          <div className="flex justify-end gap-2">
+                            <button
+                              onClick={() => handleEdit(evento)}
+                              className="text-blue-600 hover:text-blue-900 p-1 rounded hover:bg-blue-50 transition-colors"
+                            >
+                              <PencilIcon className="h-4 w-4" />
+                            </button>
+                            <button
+                              onClick={() => handleDeleteClick(evento)}
+                              className="text-red-600 hover:text-red-900 p-1 rounded hover:bg-red-50 transition-colors"
+                            >
+                              <TrashIcon className="h-4 w-4" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Mobile Cards */}
+              <div className="lg:hidden p-4 space-y-4">
+                {eventos.map((evento) => (
+                  <div key={evento.id} className="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                    <div className="flex items-start justify-between mb-3">
+                      <div className="flex-1 min-w-0">
+                        <h4 className="text-base font-semibold text-gray-900 truncate">{evento.coche?.nombre}</h4>
+                        {evento.coche?.marca && evento.coche?.modelo && (
+                          <p className="text-sm text-gray-600 truncate">
+                            {evento.coche.marca} {evento.coche.modelo}
+                          </p>
+                        )}
+                      </div>
+                      <div className="flex gap-1 ml-2">
                         <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getTipoEventoColor(evento.tipo_evento)}`}>
                           {evento.tipo_evento === 'mantenimiento' ? 'Mantenimiento' : 'Reparación'}
                         </span>
-                      </td>
-                      <td className="px-6 py-4 text-sm text-gray-900">
-                        {evento.tipo_evento === 'mantenimiento' 
-                          ? evento.tipo_mantenimiento?.nombre || '-'
-                          : evento.notas || '-'
-                        }
-                      </td>
-                      <td className="px-6 py-4 text-sm text-gray-900">
-                        <div className="space-y-1">
-                          {evento.fecha_programada && (
-                            <div>
-                              <span className="text-xs text-gray-500">Programado:</span>
-                              <div>{new Date(evento.fecha_programada).toLocaleDateString('es-ES')}</div>
-                            </div>
-                          )}
-                          {evento.fecha_realizado && (
-                            <div>
-                              <span className="text-xs text-gray-500">Realizado:</span>
-                              <div>{new Date(evento.fecha_realizado).toLocaleDateString('es-ES')}</div>
-                            </div>
-                          )}
-                        </div>
-                      </td>
-                      <td className="px-6 py-4 text-sm text-gray-900">
-                        <div className="space-y-1">
-                          {evento.km_programado && (
-                            <div>
-                              <span className="text-xs text-gray-500">Programado:</span>
-                              <div>{formatNumber(evento.km_programado)} km</div>
-                            </div>
-                          )}
-                          {evento.km_realizado && (
-                            <div>
-                              <span className="text-xs text-gray-500">Realizado:</span>
-                              <div>{formatNumber(evento.km_realizado)} km</div>
-                            </div>
-                          )}
-                        </div>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                        {evento.monto ? formatCurrency(evento.monto) : "-"}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                        <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getEstadoColor(evento.estado)}`}>
-                          {evento.estado === 'pendiente' ? 'Pendiente' : 
-                           evento.estado === 'realizado' ? 'Realizado' : 'Omitido'}
+                      </div>
+                    </div>
+                    
+                    <div className="grid grid-cols-1 gap-3 text-sm mb-3">
+                      <div>
+                        <span className="text-gray-500">Tipo:</span>
+                        <span className="ml-1 text-gray-900">
+                          {evento.tipo_evento === 'mantenimiento' 
+                            ? evento.tipo_mantenimiento?.nombre || '-'
+                            : evento.notas || '-'
+                          }
                         </span>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                        <div className="flex justify-end gap-2">
-                          <button
-                            onClick={() => handleEdit(evento)}
-                            className="text-blue-600 hover:text-blue-900"
-                          >
-                            <PencilIcon className="h-4 w-4" />
-                          </button>
-                          <button
-                            onClick={() => handleDeleteClick(evento)}
-                            className="text-red-600 hover:text-red-900"
-                          >
-                            <TrashIcon className="h-4 w-4" />
-                          </button>
+                      </div>
+                      
+                      {(evento.fecha_programada || evento.fecha_realizado) && (
+                        <div>
+                          <span className="text-gray-500">Fechas:</span>
+                          <div className="ml-1">
+                            {evento.fecha_programada && (
+                              <div className="text-gray-900">
+                                <span className="text-xs text-gray-500">Programado: </span>
+                                {new Date(evento.fecha_programada).toLocaleDateString('es-ES')}
+                              </div>
+                            )}
+                            {evento.fecha_realizado && (
+                              <div className="text-gray-900">
+                                <span className="text-xs text-gray-500">Realizado: </span>
+                                {new Date(evento.fecha_realizado).toLocaleDateString('es-ES')}
+                              </div>
+                            )}
+                          </div>
                         </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                      )}
+                      
+                      {(evento.km_programado || evento.km_realizado) && (
+                        <div>
+                          <span className="text-gray-500">Kilometraje:</span>
+                          <div className="ml-1">
+                            {evento.km_programado && (
+                              <div className="text-gray-900">
+                                <span className="text-xs text-gray-500">Programado: </span>
+                                {formatNumber(evento.km_programado)} km
+                              </div>
+                            )}
+                            {evento.km_realizado && (
+                              <div className="text-gray-900">
+                                <span className="text-xs text-gray-500">Realizado: </span>
+                                {formatNumber(evento.km_realizado)} km
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      )}
+                      
+                      {evento.monto && (
+                        <div>
+                          <span className="text-gray-500">Monto:</span>
+                          <span className="ml-1 text-gray-900 font-semibold">{formatCurrency(evento.monto)}</span>
+                        </div>
+                      )}
+                    </div>
+                    
+                    <div className="flex items-center justify-between">
+                      <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getEstadoColor(evento.estado)}`}>
+                        {evento.estado === 'pendiente' ? 'Pendiente' : 
+                         evento.estado === 'realizado' ? 'Realizado' : 'Omitido'}
+                      </span>
+                      <div className="flex gap-1">
+                        <button
+                          onClick={() => handleEdit(evento)}
+                          className="text-blue-600 hover:text-blue-900 p-1 rounded hover:bg-blue-100 transition-colors"
+                          title="Editar"
+                        >
+                          <PencilIcon className="h-4 w-4" />
+                        </button>
+                        <button
+                          onClick={() => handleDeleteClick(evento)}
+                          className="text-red-600 hover:text-red-900 p-1 rounded hover:bg-red-100 transition-colors"
+                          title="Eliminar"
+                        >
+                          <TrashIcon className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </>
           )}
         </div>
 

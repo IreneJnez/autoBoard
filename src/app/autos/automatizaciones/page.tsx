@@ -151,51 +151,52 @@ export default function AutomatizacionesPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-blue-100">
-      <div className="w-full px-4 sm:px-6 lg:px-8 py-8">
+      <div className="w-full px-2 sm:px-4 lg:px-8 py-4 sm:py-8">
         {/* Header */}
-        <div className="mb-8">
-          <div className="flex items-center gap-4 mb-6">
+        <div className="mb-6 sm:mb-8">
+          <div className="flex items-center gap-2 sm:gap-4 mb-4 sm:mb-6">
             <Link
               href="/"
-              className="flex items-center gap-2 text-blue-600 hover:text-blue-800 transition-colors"
+              className="flex items-center gap-2 text-blue-600 hover:text-blue-800 transition-colors text-sm sm:text-base"
             >
-              <ArrowLeftIcon className="h-5 w-5" />
-              Volver al Dashboard
+              <ArrowLeftIcon className="h-4 w-4 sm:h-5 sm:w-5" />
+              <span className="hidden sm:inline">Volver al Dashboard</span>
+              <span className="sm:hidden">Volver</span>
             </Link>
           </div>
           <div className="text-center">
-            <h1 className="text-4xl font-bold text-blue-900 mb-4">Automatizaciones</h1>
-            <p className="text-xl text-blue-700 max-w-3xl mx-auto">
+            <h1 className="text-2xl sm:text-4xl font-bold text-blue-900 mb-3 sm:mb-4">Automatizaciones</h1>
+            <p className="text-base sm:text-xl text-blue-700 max-w-3xl mx-auto px-4">
               Funciones inteligentes para mantener tu vehículo en perfecto estado
             </p>
           </div>
         </div>
 
         {/* Grid de automatizaciones */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
           
           {/* 1. Recordatorios Inteligentes */}
-          <div className="bg-white rounded-lg shadow-md border border-blue-100 p-6 hover:shadow-lg transition-all duration-300">
-            <div className="flex items-center gap-3 mb-6">
-              <div className="p-3 rounded-lg bg-gradient-to-br from-blue-500 to-blue-600">
-                <BellIcon className="h-6 w-6 text-white" />
+          <div className="bg-white rounded-lg shadow-md border border-blue-100 p-4 sm:p-6 hover:shadow-lg transition-all duration-300">
+            <div className="flex items-center gap-2 sm:gap-3 mb-4 sm:mb-6">
+              <div className="p-2 sm:p-3 rounded-lg bg-gradient-to-br from-blue-500 to-blue-600">
+                <BellIcon className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
               </div>
               <div>
-                <h2 className="text-xl font-bold text-blue-900">Recordatorios Inteligentes</h2>
-                <p className="text-sm text-blue-600">Mantenimientos programados automáticamente</p>
+                <h2 className="text-lg sm:text-xl font-bold text-blue-900">Recordatorios Inteligentes</h2>
+                <p className="text-xs sm:text-sm text-blue-600">Mantenimientos programados automáticamente</p>
               </div>
             </div>
 
-            <div className="space-y-4">
+            <div className="space-y-3 sm:space-y-4">
               {mantenimientos.map((mant, index) => (
-                <div key={index} className="border border-blue-200 rounded-lg p-4 hover:bg-blue-50 transition-colors">
+                <div key={index} className="border border-blue-200 rounded-lg p-3 sm:p-4 hover:bg-blue-50 transition-colors">
                   <div className="flex items-center justify-between mb-2">
-                    <h3 className="font-semibold text-blue-900">{mant.nombre}</h3>
+                    <h3 className="font-semibold text-blue-900 text-sm sm:text-base">{mant.nombre}</h3>
                     <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getEstadoColor(mant.estado)}`}>
                       {mant.estado === 'pendiente' ? 'Próximo' : 'OK'}
                     </span>
                   </div>
-                  <div className="grid grid-cols-2 gap-4 text-sm text-blue-700">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-4 text-xs sm:text-sm text-blue-700">
                     <div>
                       <span className="font-medium">Intervalo:</span> {mant.intervalo}
                     </div>
@@ -209,23 +210,23 @@ export default function AutomatizacionesPage() {
           </div>
 
           {/* 2. Estimación de Kilómetros Futuros */}
-          <div className="bg-white rounded-lg shadow-md border border-blue-100 p-6 hover:shadow-lg transition-all duration-300">
-            <div className="flex items-center gap-3 mb-6">
-              <div className="p-3 rounded-lg bg-gradient-to-br from-blue-400 to-blue-500">
-                <ChartBarIcon className="h-6 w-6 text-white" />
+          <div className="bg-white rounded-lg shadow-md border border-blue-100 p-4 sm:p-6 hover:shadow-lg transition-all duration-300">
+            <div className="flex items-center gap-2 sm:gap-3 mb-4 sm:mb-6">
+              <div className="p-2 sm:p-3 rounded-lg bg-gradient-to-br from-blue-400 to-blue-500">
+                <ChartBarIcon className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
               </div>
               <div>
-                <h2 className="text-xl font-bold text-blue-900">Estimación de KM Futuros</h2>
-                <p className="text-sm text-blue-600">Predicción basada en uso histórico</p>
+                <h2 className="text-lg sm:text-xl font-bold text-blue-900">Estimación de KM Futuros</h2>
+                <p className="text-xs sm:text-sm text-blue-600">Predicción basada en uso histórico</p>
               </div>
             </div>
 
-            <div className="space-y-6">
-              <div className="bg-blue-50 rounded-lg p-4">
-                <h3 className="font-semibold text-blue-900 mb-3">Histórico de Kilómetros</h3>
+            <div className="space-y-4 sm:space-y-6">
+              <div className="bg-blue-50 rounded-lg p-3 sm:p-4">
+                <h3 className="font-semibold text-blue-900 mb-2 sm:mb-3 text-sm sm:text-base">Histórico de Kilómetros</h3>
                 <div className="space-y-2">
                   {historicoKm.map((registro, index) => (
-                    <div key={index} className="flex justify-between text-sm">
+                    <div key={index} className="flex justify-between text-xs sm:text-sm">
                       <span className="text-blue-700">{formatDate(registro.fecha)}</span>
                       <span className="font-medium text-blue-900">{registro.km.toLocaleString()} km</span>
                     </div>
@@ -233,9 +234,9 @@ export default function AutomatizacionesPage() {
                 </div>
               </div>
 
-              <div className="bg-blue-100 border border-blue-200 rounded-lg p-4">
-                <h3 className="font-semibold text-blue-900 mb-2">Predicción</h3>
-                <div className="space-y-2 text-sm">
+              <div className="bg-blue-100 border border-blue-200 rounded-lg p-3 sm:p-4">
+                <h3 className="font-semibold text-blue-900 mb-2 text-sm sm:text-base">Predicción</h3>
+                <div className="space-y-2 text-xs sm:text-sm">
                   <div className="flex justify-between">
                     <span className="text-blue-700">KM diarios promedio:</span>
                     <span className="font-medium text-blue-900">{kmDiarios} km</span>
@@ -254,31 +255,31 @@ export default function AutomatizacionesPage() {
           </div>
 
           {/* 3. Lectura de Odómetro */}
-          <div className="bg-white rounded-lg shadow-md border border-blue-100 p-6 hover:shadow-lg transition-all duration-300">
-            <div className="flex items-center gap-3 mb-6">
-              <div className="p-3 rounded-lg bg-gradient-to-br from-blue-600 to-blue-700">
-                <CameraIcon className="h-6 w-6 text-white" />
+          <div className="bg-white rounded-lg shadow-md border border-blue-100 p-4 sm:p-6 hover:shadow-lg transition-all duration-300">
+            <div className="flex items-center gap-2 sm:gap-3 mb-4 sm:mb-6">
+              <div className="p-2 sm:p-3 rounded-lg bg-gradient-to-br from-blue-600 to-blue-700">
+                <CameraIcon className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
               </div>
               <div>
-                <h2 className="text-xl font-bold text-blue-900">Lectura de Odómetro</h2>
-                <p className="text-sm text-blue-600">Actualiza el kilometraje de tu vehículo</p>
+                <h2 className="text-lg sm:text-xl font-bold text-blue-900">Lectura de Odómetro</h2>
+                <p className="text-xs sm:text-sm text-blue-600">Actualiza el kilometraje de tu vehículo</p>
               </div>
             </div>
 
-            <div className="space-y-6">
-              <div className="bg-blue-50 rounded-lg p-4">
-                <h3 className="font-semibold text-blue-900 mb-3">KM Actual</h3>
-                <div className="text-2xl font-bold text-blue-900 mb-4">
+            <div className="space-y-4 sm:space-y-6">
+              <div className="bg-blue-50 rounded-lg p-3 sm:p-4">
+                <h3 className="font-semibold text-blue-900 mb-2 sm:mb-3 text-sm sm:text-base">KM Actual</h3>
+                <div className="text-xl sm:text-2xl font-bold text-blue-900 mb-3 sm:mb-4">
                   {currentKm.toLocaleString()} km
                 </div>
               </div>
 
-              <div className="space-y-4">
+              <div className="space-y-3 sm:space-y-4">
                 <div>
-                  <h3 className="font-semibold text-blue-900 mb-2">Subir Foto</h3>
-                  <div className="border-2 border-dashed border-blue-300 rounded-lg p-6 text-center hover:border-blue-400 transition-colors">
-                    <CameraIcon className="h-8 w-8 text-blue-400 mx-auto mb-2" />
-                    <p className="text-sm text-blue-700">
+                  <h3 className="font-semibold text-blue-900 mb-2 text-sm sm:text-base">Subir Foto</h3>
+                  <div className="border-2 border-dashed border-blue-300 rounded-lg p-4 sm:p-6 text-center hover:border-blue-400 transition-colors">
+                    <CameraIcon className="h-6 w-6 sm:h-8 sm:w-8 text-blue-400 mx-auto mb-2" />
+                    <p className="text-xs sm:text-sm text-blue-700">
                       Toca para subir foto del cuadro de mandos
                     </p>
                     <p className="text-xs text-blue-500 mt-1">
@@ -288,18 +289,18 @@ export default function AutomatizacionesPage() {
                 </div>
 
                 <div>
-                  <h3 className="font-semibold text-blue-900 mb-2">Entrada Manual</h3>
-                  <div className="flex gap-2">
+                  <h3 className="font-semibold text-blue-900 mb-2 text-sm sm:text-base">Entrada Manual</h3>
+                  <div className="flex flex-col sm:flex-row gap-2">
                     <input
                       type="number"
                       value={manualKm}
                       onChange={(e) => setManualKm(e.target.value)}
                       placeholder="Introduce KM actual"
-                      className="flex-1 px-3 py-2 bg-white border border-blue-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-blue-900 placeholder-blue-400"
+                      className="flex-1 px-3 py-2 bg-white border border-blue-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-blue-900 placeholder-blue-400 text-sm sm:text-base"
                     />
                     <button
                       onClick={guardarKmManual}
-                      className="px-4 py-2 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-lg hover:from-blue-700 hover:to-blue-800 transition-all duration-200"
+                      className="px-3 sm:px-4 py-2 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-lg hover:from-blue-700 hover:to-blue-800 transition-all duration-200 text-sm sm:text-base"
                     >
                       Guardar
                     </button>
@@ -307,17 +308,17 @@ export default function AutomatizacionesPage() {
                 </div>
 
                 <div>
-                  <h3 className="font-semibold text-blue-900 mb-2">Actualización Rápida</h3>
+                  <h3 className="font-semibold text-blue-900 mb-2 text-sm sm:text-base">Actualización Rápida</h3>
                   <div className="flex gap-2">
                     <button
                       onClick={() => actualizarKm(-100)}
-                      className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors"
+                      className="px-3 sm:px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors"
                     >
                       <MinusIcon className="h-4 w-4" />
                     </button>
                     <button
                       onClick={() => actualizarKm(100)}
-                      className="flex-1 px-4 py-2 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-lg hover:from-blue-700 hover:to-blue-800 transition-all duration-200"
+                      className="flex-1 px-3 sm:px-4 py-2 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-lg hover:from-blue-700 hover:to-blue-800 transition-all duration-200 text-sm sm:text-base"
                     >
                       +100 km
                     </button>
@@ -328,46 +329,46 @@ export default function AutomatizacionesPage() {
           </div>
 
           {/* 4. Alertas de Recalls */}
-          <div className="bg-white rounded-lg shadow-md border border-blue-100 p-6 hover:shadow-lg transition-all duration-300">
-            <div className="flex items-center gap-3 mb-6">
-              <div className="p-3 rounded-lg bg-gradient-to-br from-red-500 to-red-600">
-                <ExclamationTriangleIcon className="h-6 w-6 text-white" />
+          <div className="bg-white rounded-lg shadow-md border border-blue-100 p-4 sm:p-6 hover:shadow-lg transition-all duration-300">
+            <div className="flex items-center gap-2 sm:gap-3 mb-4 sm:mb-6">
+              <div className="p-2 sm:p-3 rounded-lg bg-gradient-to-br from-red-500 to-red-600">
+                <ExclamationTriangleIcon className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
               </div>
               <div>
-                <h2 className="text-xl font-bold text-blue-900">Alertas de Recalls</h2>
-                <p className="text-sm text-blue-600">Campañas oficiales de seguridad</p>
+                <h2 className="text-lg sm:text-xl font-bold text-blue-900">Alertas de Recalls</h2>
+                <p className="text-xs sm:text-sm text-blue-600">Campañas oficiales de seguridad</p>
               </div>
             </div>
 
-            <div className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div className="space-y-3 sm:space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3">
                 <input
                   type="text"
                   placeholder="Marca"
                   value={recallData.make}
                   onChange={(e) => setRecallData({...recallData, make: e.target.value})}
-                  className="px-3 py-2 bg-white border border-blue-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 text-blue-900 placeholder-blue-400"
+                  className="px-3 py-2 bg-white border border-blue-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 text-blue-900 placeholder-blue-400 text-sm sm:text-base"
                 />
                 <input
                   type="text"
                   placeholder="Modelo"
                   value={recallData.model}
                   onChange={(e) => setRecallData({...recallData, model: e.target.value})}
-                  className="px-3 py-2 bg-white border border-blue-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 text-blue-900 placeholder-blue-400"
+                  className="px-3 py-2 bg-white border border-blue-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 text-blue-900 placeholder-blue-400 text-sm sm:text-base"
                 />
                 <input
                   type="number"
                   placeholder="Año"
                   value={recallData.year}
                   onChange={(e) => setRecallData({...recallData, year: e.target.value})}
-                  className="px-3 py-2 bg-white border border-blue-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 text-blue-900 placeholder-blue-400"
+                  className="px-3 py-2 bg-white border border-blue-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 text-blue-900 placeholder-blue-400 text-sm sm:text-base"
                 />
               </div>
 
               <button
                 onClick={buscarRecalls}
                 disabled={recallLoading}
-                className="w-full px-4 py-2 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-lg hover:from-red-600 hover:to-red-700 transition-all duration-200 disabled:opacity-50 flex items-center justify-center gap-2"
+                className="w-full px-3 sm:px-4 py-2 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-lg hover:from-red-600 hover:to-red-700 transition-all duration-200 disabled:opacity-50 flex items-center justify-center gap-2 text-sm sm:text-base"
               >
                 {recallLoading ? (
                   <>
@@ -384,18 +385,18 @@ export default function AutomatizacionesPage() {
 
               {recallResults.length > 0 && (
                 <div className="space-y-3">
-                  <h3 className="font-semibold text-blue-900">Resultados:</h3>
+                  <h3 className="font-semibold text-blue-900 text-sm sm:text-base">Resultados:</h3>
                   {recallResults.map((recall, index) => (
                     <div key={index} className="border border-blue-200 rounded-lg p-3 hover:bg-blue-50 transition-colors">
                       <div className="flex items-center justify-between mb-2">
-                        <span className="font-medium text-blue-900">{recall.descripcion}</span>
+                        <span className="font-medium text-blue-900 text-sm sm:text-base">{recall.descripcion}</span>
                         <span className={`px-2 py-1 rounded-full text-xs font-medium ${
                           recall.severidad === 'Alta' ? 'bg-red-100 text-red-800 border border-red-200' : 'bg-yellow-100 text-yellow-800 border border-yellow-200'
                         }`}>
                           {recall.severidad}
                         </span>
                       </div>
-                      <div className="text-sm text-blue-700">
+                      <div className="text-xs sm:text-sm text-blue-700">
                         <div>Fecha: {formatDate(recall.fecha)}</div>
                         <div>Estado: {recall.estado}</div>
                       </div>
@@ -407,19 +408,19 @@ export default function AutomatizacionesPage() {
           </div>
 
           {/* 5. ITV y Caducidades Legales */}
-          <div className="bg-white rounded-lg shadow-md border border-blue-100 p-6 lg:col-span-2 hover:shadow-lg transition-all duration-300">
-            <div className="flex items-center gap-3 mb-6">
-              <div className="p-3 rounded-lg bg-gradient-to-br from-blue-300 to-blue-400">
-                <CalendarIcon className="h-6 w-6 text-white" />
+          <div className="bg-white rounded-lg shadow-md border border-blue-100 p-4 sm:p-6 lg:col-span-2 hover:shadow-lg transition-all duration-300">
+            <div className="flex items-center gap-2 sm:gap-3 mb-4 sm:mb-6">
+              <div className="p-2 sm:p-3 rounded-lg bg-gradient-to-br from-blue-300 to-blue-400">
+                <CalendarIcon className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
               </div>
               <div>
-                <h2 className="text-xl font-bold text-blue-900">ITV y Caducidades Legales</h2>
-                <p className="text-sm text-blue-600">Control de inspecciones técnicas obligatorias</p>
+                <h2 className="text-lg sm:text-xl font-bold text-blue-900">ITV y Caducidades Legales</h2>
+                <p className="text-xs sm:text-sm text-blue-600">Control de inspecciones técnicas obligatorias</p>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <div className="space-y-4">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+              <div className="space-y-3 sm:space-y-4">
                 <div>
                   <label className="block text-sm font-medium text-blue-700 mb-2">
                     Fecha de Primera Matriculación
@@ -428,24 +429,24 @@ export default function AutomatizacionesPage() {
                     type="date"
                     value={firstRegistration}
                     onChange={(e) => setFirstRegistration(e.target.value)}
-                    className="w-full px-3 py-2 bg-white border border-blue-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-blue-900"
+                    className="w-full px-3 py-2 bg-white border border-blue-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-blue-900 text-sm sm:text-base"
                   />
                 </div>
 
-                <div className="bg-blue-100 border border-blue-200 rounded-lg p-4">
-                  <h3 className="font-semibold text-blue-900 mb-2">Próxima ITV</h3>
-                  <div className="text-2xl font-bold text-blue-900 mb-2">
+                <div className="bg-blue-100 border border-blue-200 rounded-lg p-3 sm:p-4">
+                  <h3 className="font-semibold text-blue-900 mb-2 text-sm sm:text-base">Próxima ITV</h3>
+                  <div className="text-xl sm:text-2xl font-bold text-blue-900 mb-2">
                     {formatDate(proximaITV)}
                   </div>
-                  <div className="text-sm text-blue-700">
+                  <div className="text-xs sm:text-sm text-blue-700">
                     Calculada automáticamente según normativa española
                   </div>
                 </div>
               </div>
 
-              <div className="bg-blue-50 rounded-lg p-4">
-                <h3 className="font-semibold text-blue-900 mb-3">Normativa ITV en España</h3>
-                <div className="space-y-2 text-sm text-blue-700">
+              <div className="bg-blue-50 rounded-lg p-3 sm:p-4">
+                <h3 className="font-semibold text-blue-900 mb-2 sm:mb-3 text-sm sm:text-base">Normativa ITV en España</h3>
+                <div className="space-y-2 text-xs sm:text-sm text-blue-700">
                   <div className="flex justify-between">
                     <span>Primera ITV:</span>
                     <span className="font-medium text-blue-900">4 años</span>
@@ -460,10 +461,10 @@ export default function AutomatizacionesPage() {
                   </div>
                 </div>
                 
-                <div className="mt-4 p-3 bg-yellow-100 border border-yellow-200 rounded-lg">
+                <div className="mt-3 sm:mt-4 p-2 sm:p-3 bg-yellow-100 border border-yellow-200 rounded-lg">
                   <div className="flex items-center gap-2 text-yellow-800">
-                    <ClockIcon className="h-4 w-4" />
-                    <span className="text-sm font-medium">Recordatorio automático</span>
+                    <ClockIcon className="h-3 w-3 sm:h-4 sm:w-4" />
+                    <span className="text-xs sm:text-sm font-medium">Recordatorio automático</span>
                   </div>
                   <p className="text-xs text-yellow-700 mt-1">
                     Te avisaremos 30 días antes de que toque la ITV
@@ -475,33 +476,33 @@ export default function AutomatizacionesPage() {
         </div>
 
         {/* Información adicional */}
-        <div className="mt-12 bg-gradient-to-r from-blue-50 to-blue-100 border border-blue-200 rounded-lg p-8">
+        <div className="mt-8 sm:mt-12 bg-gradient-to-r from-blue-50 to-blue-100 border border-blue-200 rounded-lg p-4 sm:p-8">
           <div className="text-center">
-            <h3 className="text-2xl font-bold text-blue-900 mb-4">¿Por qué automatizar?</h3>
-            <p className="text-blue-700 mb-6 max-w-3xl mx-auto">
+            <h3 className="text-xl sm:text-2xl font-bold text-blue-900 mb-3 sm:mb-4">¿Por qué automatizar?</h3>
+            <p className="text-blue-700 mb-4 sm:mb-6 max-w-3xl mx-auto text-sm sm:text-base">
               Las automatizaciones te ayudan a mantener tu vehículo en perfecto estado sin tener que recordar fechas o cálculos complejos.
             </p>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
               <div className="text-center">
-                <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center mx-auto mb-3">
-                  <CheckCircleIcon className="h-6 w-6 text-white" />
+                <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center mx-auto mb-2 sm:mb-3">
+                  <CheckCircleIcon className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
                 </div>
-                <h4 className="font-semibold text-blue-900 mb-2">Mantenimiento Preventivo</h4>
-                <p className="text-sm text-blue-700">Evita averías costosas con recordatorios automáticos</p>
+                <h4 className="font-semibold text-blue-900 mb-2 text-sm sm:text-base">Mantenimiento Preventivo</h4>
+                <p className="text-xs sm:text-sm text-blue-700">Evita averías costosas con recordatorios automáticos</p>
               </div>
               <div className="text-center">
-                <div className="w-12 h-12 bg-gradient-to-br from-blue-400 to-blue-500 rounded-full flex items-center justify-center mx-auto mb-3">
-                  <ChartBarIcon className="h-6 w-6 text-white" />
+                <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-blue-400 to-blue-500 rounded-full flex items-center justify-center mx-auto mb-2 sm:mb-3">
+                  <ChartBarIcon className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
                 </div>
-                <h4 className="font-semibold text-blue-900 mb-2">Predicciones Inteligentes</h4>
-                <p className="text-sm text-blue-700">Anticipa necesidades basándote en tu uso real</p>
+                <h4 className="font-semibold text-blue-900 mb-2 text-sm sm:text-base">Predicciones Inteligentes</h4>
+                <p className="text-xs sm:text-sm text-blue-700">Anticipa necesidades basándote en tu uso real</p>
               </div>
-              <div className="text-center">
-                <div className="w-12 h-12 bg-gradient-to-br from-blue-600 to-blue-700 rounded-full flex items-center justify-center mx-auto mb-3">
-                  <BellIcon className="h-6 w-6 text-white" />
+              <div className="text-center sm:col-span-2 lg:col-span-1">
+                <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-blue-600 to-blue-700 rounded-full flex items-center justify-center mx-auto mb-2 sm:mb-3">
+                  <BellIcon className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
                 </div>
-                <h4 className="font-semibold text-blue-900 mb-2">Alertas en Tiempo Real</h4>
-                <p className="text-sm text-blue-700">Recibe notificaciones de recalls y caducidades</p>
+                <h4 className="font-semibold text-blue-900 mb-2 text-sm sm:text-base">Alertas en Tiempo Real</h4>
+                <p className="text-xs sm:text-sm text-blue-700">Recibe notificaciones de recalls y caducidades</p>
               </div>
             </div>
           </div>

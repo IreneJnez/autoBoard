@@ -427,27 +427,28 @@ export default function KilometrajeCochePage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-8 py-4 sm:py-8">
         {/* Header */}
-        <div className="mb-8">
-          <div className="flex items-center justify-between">
+        <div className="mb-6 sm:mb-8">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">Kilometraje</h1>
-              <p className="text-gray-600 mt-2">Registra y analiza el kilometraje de tus vehículos</p>
+              <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Kilometraje</h1>
+              <p className="text-sm sm:text-base text-gray-600 mt-1 sm:mt-2">Registra y analiza el kilometraje de tus vehículos</p>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
               <button
                 onClick={() => setShowImporter(!showImporter)}
-                className="bg-gray-600 text-white px-4 py-2 rounded-lg hover:bg-gray-700 transition-colors flex items-center gap-2 shadow"
+                className="bg-gray-600 text-white px-3 sm:px-4 py-2 rounded-lg hover:bg-gray-700 transition-colors flex items-center justify-center gap-2 shadow text-sm sm:text-base"
               >
-                <DocumentArrowUpIcon className="h-5 w-5" />
-                {showImporter ? "Ocultar Importador" : "Importar Excel"}
+                <DocumentArrowUpIcon className="h-4 w-4 sm:h-5 sm:w-5" />
+                <span className="hidden sm:inline">{showImporter ? "Ocultar Importador" : "Importar Excel"}</span>
+                <span className="sm:hidden">Importar</span>
               </button>
               <button
                 onClick={() => setShowForm(true)}
-                className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-6 py-3 rounded-lg hover:from-blue-700 hover:to-indigo-700 transition-all duration-200 flex items-center gap-2 shadow-lg hover:shadow-xl"
+                className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-4 sm:px-6 py-2 sm:py-3 rounded-lg hover:from-blue-700 hover:to-indigo-700 transition-all duration-200 flex items-center justify-center gap-2 shadow-lg hover:shadow-xl text-sm sm:text-base"
               >
-                <PlusIcon className="h-5 w-5" />
+                <PlusIcon className="h-4 w-4 sm:h-5 sm:w-5" />
                 Agregar Kilometraje
               </button>
             </div>
@@ -530,31 +531,31 @@ export default function KilometrajeCochePage() {
 
         {/* Form Modal */}
         {showForm && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-            <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-              <div className="p-6 border-b border-gray-200">
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-2 sm:p-4">
+            <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[95vh] sm:max-h-[90vh] overflow-y-auto">
+              <div className="p-4 sm:p-6 border-b border-gray-200">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-xl font-semibold text-gray-900">
+                  <h2 className="text-lg sm:text-xl font-semibold text-gray-900">
               {editingKilometraje ? "Editar Kilometraje" : "Agregar Kilometraje"}
             </h2>
-                  <button onClick={handleCancel} className="text-gray-400 hover:text-gray-600 transition-colors">
-                    <XMarkIcon className="h-6 w-6" />
+                  <button onClick={handleCancel} className="text-gray-400 hover:text-gray-600 transition-colors p-1">
+                    <XMarkIcon className="h-5 w-5 sm:h-6 sm:w-6" />
                   </button>
                 </div>
               </div>
             
             {/* Último km registrado */}
               {ultimoKm && !editingKilometraje && (
-                <div className="mx-6 mt-6 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                <div className="mx-4 sm:mx-6 mt-4 sm:mt-6 p-3 bg-blue-50 border border-blue-200 rounded-lg">
                 <div className="flex items-center gap-2 text-blue-800">
-                  <WrenchIcon className="h-5 w-5" />
-                  <span className="font-medium">Último km registrado: {formatNumber(ultimoKm)} km</span>
+                  <WrenchIcon className="h-4 w-4 sm:h-5 sm:w-5" />
+                  <span className="font-medium text-sm sm:text-base">Último km registrado: {formatNumber(ultimoKm)} km</span>
                 </div>
               </div>
             )}
 
-              <form onSubmit={handleSubmit} className="p-6 space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                 <div>
                     <label htmlFor="id_coche" className="block text-sm font-medium text-gray-700 mb-2">
                       Vehículo *
@@ -563,7 +564,7 @@ export default function KilometrajeCochePage() {
                     id="id_coche"
                     value={formData.id_coche}
                     onChange={(e) => setFormData({ ...formData, id_coche: e.target.value })}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                      className="w-full px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-sm sm:text-base"
                     required
                   >
                       <option value="">Seleccionar vehículo</option>
@@ -584,13 +585,13 @@ export default function KilometrajeCochePage() {
                     id="fecha"
                     value={formData.fecha}
                     onChange={(e) => setFormData({ ...formData, fecha: e.target.value })}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                      className="w-full px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-sm sm:text-base"
                     required
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                 <div>
                     <label htmlFor="km" className="block text-sm font-medium text-gray-700 mb-2">
                     Kilometraje *
@@ -600,7 +601,7 @@ export default function KilometrajeCochePage() {
                     id="km"
                     value={formData.km}
                     onChange={(e) => setFormData({ ...formData, km: e.target.value })}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                      className="w-full px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-sm sm:text-base"
                     min="0"
                       placeholder="150000"
                     required
@@ -616,23 +617,23 @@ export default function KilometrajeCochePage() {
                     id="nota"
                     value={formData.nota}
                     onChange={(e) => setFormData({ ...formData, nota: e.target.value })}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                      className="w-full px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-sm sm:text-base"
                       placeholder="Ej: Viaje a Madrid, Revisión..."
                   />
                 </div>
               </div>
 
-                <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
+                <div className="flex flex-col sm:flex-row justify-end gap-3 pt-4 border-t border-gray-200">
                   <button
                     type="button"
                     onClick={handleCancel}
-                    className="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors font-medium min-w-[140px]"
+                    className="px-4 sm:px-6 py-2 sm:py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors font-medium text-sm sm:text-base"
                   >
                     Cancelar
                   </button>
                 <button
                   type="submit"
-                    className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-6 py-3 rounded-lg hover:from-blue-700 hover:to-indigo-700 transition-all duration-200 font-medium min-w-[140px]"
+                    className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-4 sm:px-6 py-2 sm:py-3 rounded-lg hover:from-blue-700 hover:to-indigo-700 transition-all duration-200 font-medium text-sm sm:text-base"
                 >
                   {editingKilometraje ? "Actualizar" : "Guardar"}
                   </button>
@@ -644,18 +645,18 @@ export default function KilometrajeCochePage() {
 
         {/* Filtros */}
         {kilometrajes.length > 0 && (
-          <div className="bg-white rounded-lg shadow border border-gray-100 p-6 mb-6">
+          <div className="bg-white rounded-lg shadow border border-gray-100 p-4 sm:p-6 mb-4 sm:mb-6">
             <div className="flex items-center gap-2 mb-4">
-              <FunnelIcon className="h-5 w-5 text-gray-600" />
-              <h3 className="text-base font-semibold text-gray-900">Filtros</h3>
+              <FunnelIcon className="h-4 w-4 sm:h-5 sm:w-5 text-gray-600" />
+              <h3 className="text-sm sm:text-base font-semibold text-gray-900">Filtros</h3>
               {hayFiltrosActivos && (
-                <button onClick={limpiarFiltros} className="ml-auto text-sm text-blue-600 hover:text-blue-700 font-medium">
+                <button onClick={limpiarFiltros} className="ml-auto text-xs sm:text-sm text-blue-600 hover:text-blue-700 font-medium">
                   Limpiar filtros
                 </button>
               )}
             </div>
             
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
               <div>
                 <label htmlFor="filtro_coche" className="block text-sm font-medium text-gray-700 mb-2">
                   Vehículo
@@ -725,10 +726,10 @@ export default function KilometrajeCochePage() {
 
         {/* List */}
         <div className="bg-white rounded-lg shadow border border-gray-100">
-          <div className="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
-            <h3 className="text-lg font-semibold text-gray-900">Historial de Kilometraje</h3>
+          <div className="px-4 sm:px-6 py-4 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <h3 className="text-base sm:text-lg font-semibold text-gray-900">Historial de Kilometraje</h3>
             {kilometrajes.length > 0 && (
-              <span className="text-sm text-gray-500">
+              <span className="text-xs sm:text-sm text-gray-500">
                 {hayFiltrosActivos 
                   ? `${kilometrajesFiltrados.length} de ${kilometrajes.length} ${kilometrajes.length === 1 ? 'registro' : 'registros'}`
                   : `${kilometrajes.length} ${kilometrajes.length === 1 ? 'registro' : 'registros'} total${kilometrajes.length !== 1 ? 'es' : ''}`
@@ -770,85 +771,146 @@ export default function KilometrajeCochePage() {
               </button>
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gray-50">
-                  <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Vehículo
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Fecha
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Kilometraje
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Km Recorridos
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Nota
-                    </th>
-                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Acciones
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
-                  {kilometrajesFiltrados.map((kilometraje, index) => {
-                    const kmRecorridos = getKmRecorridos(kilometraje, index);
-                    return (
-                      <tr key={kilometraje.id} className="hover:bg-gray-50 transition-colors">
-                      <td className="px-6 py-4 text-sm text-gray-900">
-                          <div className="font-medium">{kilometraje.coche?.nombre}</div>
-                          {kilometraje.coche?.marca && kilometraje.coche?.modelo && (
-                            <div className="text-xs text-gray-500">
-                              {kilometraje.coche.marca} {kilometraje.coche.modelo}
-                            </div>
-                          )}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                        {new Date(kilometraje.fecha).toLocaleDateString('es-ES')}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                        {formatNumber(kilometraje.km)} km
-                      </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                          {kmRecorridos !== null ? (
-                            <span className={`font-semibold ${kmRecorridos > 0 ? 'text-green-600' : 'text-gray-400'}`}>
-                              {kmRecorridos > 0 ? '+' : ''}{formatNumber(kmRecorridos)} km
-                            </span>
-                          ) : (
-                            <span className="text-gray-400">-</span>
-                          )}
+            <>
+              {/* Desktop Table */}
+              <div className="hidden lg:block overflow-x-auto">
+                <table className="min-w-full divide-y divide-gray-200">
+                  <thead className="bg-gray-50">
+                    <tr>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Vehículo
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Fecha
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Kilometraje
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Km Recorridos
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Nota
+                      </th>
+                      <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Acciones
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="bg-white divide-y divide-gray-200">
+                    {kilometrajesFiltrados.map((kilometraje, index) => {
+                      const kmRecorridos = getKmRecorridos(kilometraje, index);
+                      return (
+                        <tr key={kilometraje.id} className="hover:bg-gray-50 transition-colors">
+                        <td className="px-6 py-4 text-sm text-gray-900">
+                            <div className="font-medium">{kilometraje.coche?.nombre}</div>
+                            {kilometraje.coche?.marca && kilometraje.coche?.modelo && (
+                              <div className="text-xs text-gray-500">
+                                {kilometraje.coche.marca} {kilometraje.coche.modelo}
+                              </div>
+                            )}
                         </td>
-                      <td className="px-6 py-4 text-sm text-gray-900">
-                        {kilometraje.nota || "-"}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                        <div className="flex justify-end gap-2">
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                          {new Date(kilometraje.fecha).toLocaleDateString('es-ES')}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                          {formatNumber(kilometraje.km)} km
+                        </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                            {kmRecorridos !== null ? (
+                              <span className={`font-semibold ${kmRecorridos > 0 ? 'text-green-600' : 'text-gray-400'}`}>
+                                {kmRecorridos > 0 ? '+' : ''}{formatNumber(kmRecorridos)} km
+                              </span>
+                            ) : (
+                              <span className="text-gray-400">-</span>
+                            )}
+                          </td>
+                        <td className="px-6 py-4 text-sm text-gray-900">
+                          {kilometraje.nota || "-"}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                          <div className="flex justify-end gap-2">
+                            <button
+                              onClick={() => handleEdit(kilometraje)}
+                                className="text-blue-600 hover:text-blue-900 p-1 rounded hover:bg-blue-50 transition-colors"
+                                title="Editar"
+                            >
+                              <PencilIcon className="h-4 w-4" />
+                            </button>
+                              <button
+                                onClick={() => handleDeleteClick(kilometraje)}
+                                className="text-red-600 hover:text-red-900 p-1 rounded hover:bg-red-50 transition-colors"
+                                title="Eliminar"
+                              >
+                                <TrashIcon className="h-4 w-4" />
+                              </button>
+                          </div>
+                        </td>
+                      </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Mobile Cards */}
+              <div className="lg:hidden p-4 space-y-4">
+                {kilometrajesFiltrados.map((kilometraje, index) => {
+                  const kmRecorridos = getKmRecorridos(kilometraje, index);
+                  return (
+                    <div key={kilometraje.id} className="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                      <div className="flex items-start justify-between mb-3">
+                        <div className="flex-1 min-w-0">
+                          <h4 className="text-base font-semibold text-gray-900 truncate">{kilometraje.coche?.nombre}</h4>
+                          {kilometraje.coche?.marca && kilometraje.coche?.modelo && (
+                            <p className="text-sm text-gray-600 truncate">
+                              {kilometraje.coche.marca} {kilometraje.coche.modelo}
+                            </p>
+                          )}
+                        </div>
+                        <div className="flex gap-1 ml-2">
                           <button
                             onClick={() => handleEdit(kilometraje)}
-                              className="text-blue-600 hover:text-blue-900 p-1 rounded hover:bg-blue-50 transition-colors"
-                              title="Editar"
+                            className="text-blue-600 hover:text-blue-900 p-1 rounded hover:bg-blue-100 transition-colors"
+                            title="Editar"
                           >
                             <PencilIcon className="h-4 w-4" />
                           </button>
-                            <button
-                              onClick={() => handleDeleteClick(kilometraje)}
-                              className="text-red-600 hover:text-red-900 p-1 rounded hover:bg-red-50 transition-colors"
-                              title="Eliminar"
-                            >
-                              <TrashIcon className="h-4 w-4" />
-                            </button>
+                          <button
+                            onClick={() => handleDeleteClick(kilometraje)}
+                            className="text-red-600 hover:text-red-900 p-1 rounded hover:bg-red-100 transition-colors"
+                            title="Eliminar"
+                          >
+                            <TrashIcon className="h-4 w-4" />
+                          </button>
                         </div>
-                      </td>
-                    </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                      </div>
+                      
+                      <div className="grid grid-cols-2 gap-3 text-sm">
+                        <div>
+                          <span className="text-gray-500">Fecha:</span>
+                          <span className="ml-1 text-gray-900">{new Date(kilometraje.fecha).toLocaleDateString('es-ES')}</span>
+                        </div>
+                        <div>
+                          <span className="text-gray-500">Kilometraje:</span>
+                          <span className="ml-1 text-gray-900 font-semibold">{formatNumber(kilometraje.km)} km</span>
+                        </div>
+                        <div>
+                          <span className="text-gray-500">Km Recorridos:</span>
+                          <span className={`ml-1 font-semibold ${kmRecorridos !== null && kmRecorridos > 0 ? 'text-green-600' : 'text-gray-400'}`}>
+                            {kmRecorridos !== null ? `${kmRecorridos > 0 ? '+' : ''}${formatNumber(kmRecorridos)} km` : '-'}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="text-gray-500">Nota:</span>
+                          <span className="ml-1 text-gray-900 truncate">{kilometraje.nota || "-"}</span>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </>
           )}
         </div>
 

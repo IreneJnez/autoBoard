@@ -455,51 +455,51 @@ export default function Home() {
   );
 
   return (
-    <div className="h-screen bg-gradient-to-br from-gray-50 via-white to-blue-50 overflow-hidden">
-      <div className="h-full w-full px-4 py-3 flex flex-col overflow-hidden">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-blue-50">
+      <div className="w-full px-2 sm:px-4 py-3 space-y-4">
         {/* Header */}
-        <div className="mb-2 flex-shrink-0">
-          <h1 className="text-xl font-bold text-gray-900">Dashboard</h1>
+        <div className="flex-shrink-0">
+          <h1 className="text-lg sm:text-xl font-bold text-gray-900">Dashboard</h1>
           <p className="text-xs text-gray-600">Panel de control y resumen de tu flota</p>
         </div>
 
-        {/* Stats Cards - Siempre 5 tarjetas */}
-        <div className="grid grid-cols-5 gap-3 mb-3 flex-shrink-0">
+        {/* Stats Cards - Responsive grid */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-3">
           {/* Total Vehículos */}
-          <div className="bg-white rounded-lg shadow border border-gray-100 p-4 hover:shadow-lg transition-shadow">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-gradient-to-br from-blue-500 to-blue-600">
-                <TruckIcon className="h-5 w-5 text-white" />
+          <div className="bg-white rounded-lg shadow border border-gray-100 p-3 sm:p-4 hover:shadow-lg transition-shadow">
+            <div className="flex items-center gap-2 sm:gap-3">
+              <div className="p-1.5 sm:p-2 rounded-lg bg-gradient-to-br from-blue-500 to-blue-600">
+                <TruckIcon className="h-4 w-4 sm:h-5 sm:w-5 text-white" />
               </div>
-              <div>
+              <div className="min-w-0 flex-1">
                 <p className="text-xs text-gray-600 font-medium">Vehículos</p>
-                <p className="text-2xl font-bold text-gray-900">{coches.length}</p>
+                <p className="text-lg sm:text-2xl font-bold text-gray-900">{coches.length}</p>
               </div>
             </div>
           </div>
 
           {/* Promedio KM */}
-          <div className="bg-white rounded-lg shadow border border-gray-100 p-4 hover:shadow-lg transition-shadow">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-gradient-to-br from-indigo-500 to-indigo-600">
-                <WrenchIcon className="h-5 w-5 text-white" />
+          <div className="bg-white rounded-lg shadow border border-gray-100 p-3 sm:p-4 hover:shadow-lg transition-shadow">
+            <div className="flex items-center gap-2 sm:gap-3">
+              <div className="p-1.5 sm:p-2 rounded-lg bg-gradient-to-br from-indigo-500 to-indigo-600">
+                <WrenchIcon className="h-4 w-4 sm:h-5 sm:w-5 text-white" />
               </div>
-              <div>
+              <div className="min-w-0 flex-1">
                 <p className="text-xs text-gray-600 font-medium">Promedio KM</p>
-                <p className="text-2xl font-bold text-gray-900">{formatNumber(promedioKmPorVehiculo)}</p>
+                <p className="text-lg sm:text-2xl font-bold text-gray-900">{formatNumber(promedioKmPorVehiculo)}</p>
               </div>
             </div>
           </div>
 
           {/* Total KM */}
-          <div className="bg-white rounded-lg shadow border border-gray-100 p-4 hover:shadow-lg transition-shadow">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-gradient-to-br from-purple-500 to-purple-600">
-                <ChartBarIcon className="h-5 w-5 text-white" />
+          <div className="bg-white rounded-lg shadow border border-gray-100 p-3 sm:p-4 hover:shadow-lg transition-shadow">
+            <div className="flex items-center gap-2 sm:gap-3">
+              <div className="p-1.5 sm:p-2 rounded-lg bg-gradient-to-br from-purple-500 to-purple-600">
+                <ChartBarIcon className="h-4 w-4 sm:h-5 sm:w-5 text-white" />
               </div>
-              <div>
+              <div className="min-w-0 flex-1">
                 <p className="text-xs text-gray-600 font-medium">Total KM</p>
-                <p className="text-2xl font-bold text-gray-900">
+                <p className="text-lg sm:text-2xl font-bold text-gray-900">
                   {formatNumber(coches.reduce((sum, c) => sum + (c.km_actual || 0), 0))}
                 </p>
               </div>
@@ -507,14 +507,14 @@ export default function Home() {
           </div>
 
           {/* Vehículos Activos */}
-          <div className="bg-white rounded-lg shadow border border-gray-100 p-4 hover:shadow-lg transition-shadow">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-gradient-to-br from-green-500 to-emerald-600">
-                <CheckCircleIcon className="h-5 w-5 text-white" />
+          <div className="bg-white rounded-lg shadow border border-gray-100 p-3 sm:p-4 hover:shadow-lg transition-shadow">
+            <div className="flex items-center gap-2 sm:gap-3">
+              <div className="p-1.5 sm:p-2 rounded-lg bg-gradient-to-br from-green-500 to-emerald-600">
+                <CheckCircleIcon className="h-4 w-4 sm:h-5 sm:w-5 text-white" />
               </div>
-              <div>
+              <div className="min-w-0 flex-1">
                 <p className="text-xs text-gray-600 font-medium">Activos</p>
-                <p className="text-2xl font-bold text-gray-900">
+                <p className="text-lg sm:text-2xl font-bold text-gray-900">
                   {coches.filter(c => c.km_actual !== null).length}
                 </p>
               </div>
@@ -522,14 +522,14 @@ export default function Home() {
           </div>
 
           {/* Eventos Pendientes */}
-          <div className="bg-white rounded-lg shadow border border-gray-100 p-4 hover:shadow-lg transition-shadow">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-gradient-to-br from-orange-500 to-red-600">
-                <CalendarIcon className="h-5 w-5 text-white" />
+          <div className="bg-white rounded-lg shadow border border-gray-100 p-3 sm:p-4 hover:shadow-lg transition-shadow">
+            <div className="flex items-center gap-2 sm:gap-3">
+              <div className="p-1.5 sm:p-2 rounded-lg bg-gradient-to-br from-orange-500 to-red-600">
+                <CalendarIcon className="h-4 w-4 sm:h-5 sm:w-5 text-white" />
               </div>
-              <div>
+              <div className="min-w-0 flex-1">
                 <p className="text-xs text-gray-600 font-medium">Eventos</p>
-                <p className="text-2xl font-bold text-gray-900">
+                <p className="text-lg sm:text-2xl font-bold text-gray-900">
                   {process.env.NODE_ENV !== 'production' ? eventosPendientes.length : 0}
                 </p>
               </div>
@@ -538,35 +538,35 @@ export default function Home() {
         </div>
 
         {/* Acciones Rápidas */}
-        <div className="bg-white rounded-lg shadow border border-gray-100 p-3 mb-3 flex-shrink-0">
-          <div className="flex items-center gap-3">
+        <div className="bg-white rounded-lg shadow border border-gray-100 p-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3">
             <Link
               href="/coches/gestion"
-              className="flex-1 flex items-center justify-center gap-2 p-3 rounded-lg border-2 border-blue-200 hover:border-blue-400 hover:bg-blue-50 transition-all"
+              className="flex items-center justify-center gap-2 p-3 rounded-lg border-2 border-blue-200 hover:border-blue-400 hover:bg-blue-50 transition-all"
             >
-              <PlusIcon className="h-4 w-4 text-blue-600" />
-              <span className="text-sm font-semibold text-gray-900">Agregar Vehículo</span>
+              <PlusIcon className="h-4 w-4 text-blue-600 flex-shrink-0" />
+              <span className="text-sm font-semibold text-gray-900 text-center">Agregar Vehículo</span>
             </Link>
             <Link
               href="/coches/kilometraje"
-              className="flex-1 flex items-center justify-center gap-2 p-3 rounded-lg border-2 border-indigo-200 hover:border-indigo-400 hover:bg-indigo-50 transition-all"
+              className="flex items-center justify-center gap-2 p-3 rounded-lg border-2 border-indigo-200 hover:border-indigo-400 hover:bg-indigo-50 transition-all"
             >
-              <WrenchIcon className="h-4 w-4 text-indigo-600" />
-              <span className="text-sm font-semibold text-gray-900">Registrar Kilometraje</span>
+              <WrenchIcon className="h-4 w-4 text-indigo-600 flex-shrink-0" />
+              <span className="text-sm font-semibold text-gray-900 text-center">Registrar Kilometraje</span>
             </Link>
             <Link
               href="/repostajes/agregar"
-              className="flex-1 flex items-center justify-center gap-2 p-3 rounded-lg border-2 border-orange-200 hover:border-orange-400 hover:bg-orange-50 transition-all"
+              className="flex items-center justify-center gap-2 p-3 rounded-lg border-2 border-orange-200 hover:border-orange-400 hover:bg-orange-50 transition-all"
             >
-              <FireIcon className="h-4 w-4 text-orange-600" />
-              <span className="text-sm font-semibold text-gray-900">Agregar Repostaje</span>
+              <FireIcon className="h-4 w-4 text-orange-600 flex-shrink-0" />
+              <span className="text-sm font-semibold text-gray-900 text-center">Agregar Repostaje</span>
             </Link>
           </div>
         </div>
 
         {/* Análisis y Estadísticas - 3 Gráficos */}
-        <div className="bg-white rounded-lg shadow border border-gray-100 mb-3 flex-shrink-0">
-          <div className="px-4 py-3 border-b border-gray-200 flex items-center justify-between">
+        <div className="bg-white rounded-lg shadow border border-gray-100">
+          <div className="px-3 sm:px-4 py-3 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <h2 className="text-base font-bold text-gray-900">Análisis y Estadísticas</h2>
             {coches.length > 0 && (
               <div className="flex items-center gap-2">
@@ -574,7 +574,7 @@ export default function Home() {
                 <select
                   value={vehiculoSeleccionado}
                   onChange={(e) => setVehiculoSeleccionado(e.target.value)}
-                  className="px-3 py-1.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="px-3 py-1.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 flex-1 min-w-0"
                 >
                   {coches.map((coche) => (
                     <option key={coche.id} value={coche.id}>
@@ -586,16 +586,16 @@ export default function Home() {
             )}
           </div>
           
-          <div className="p-4 grid grid-cols-3 gap-4">
+          <div className="p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-3 gap-4">
             {/* Gráfico 1: Evolución Kilometraje */}
             <div className="border border-gray-200 rounded-lg p-3">
               <h3 className="text-sm font-semibold text-gray-700 mb-3">📊 Evolución Kilometraje</h3>
               {getEvolucionKilometraje().length > 0 ? (
-                <div className="h-56">
+                <div className="h-48 sm:h-56">
                   <LineChart data={getEvolucionKilometraje()} />
                 </div>
               ) : (
-                <div className="h-56 flex items-center justify-center">
+                <div className="h-48 sm:h-56 flex items-center justify-center">
                   <p className="text-sm text-gray-400">Sin datos</p>
                 </div>
               )}
@@ -605,25 +605,25 @@ export default function Home() {
             <div className="border border-gray-200 rounded-lg p-3">
               <h3 className="text-sm font-semibold text-gray-700 mb-3">💰 Gastos Mensuales</h3>
               {getGastosMensuales().length > 0 ? (
-                <div className="h-56">
+                <div className="h-48 sm:h-56">
                   <BarChart data={getGastosMensuales()} />
                 </div>
               ) : (
-                <div className="h-56 flex items-center justify-center">
+                <div className="h-48 sm:h-56 flex items-center justify-center">
                   <p className="text-sm text-gray-400">Sin datos</p>
-            </div>
+                </div>
               )}
-              </div>
+            </div>
 
             {/* Gráfico 3: Consumo Promedio */}
             <div className="border border-gray-200 rounded-lg p-3">
               <h3 className="text-sm font-semibold text-gray-700 mb-3">⛽ Consumo Promedio</h3>
               {getConsumoPorPeriodo().length > 0 ? (
-                <div className="h-56">
+                <div className="h-48 sm:h-56">
                   <ConsumoChart data={getConsumoPorPeriodo()} />
-              </div>
-            ) : (
-                <div className="h-56 flex items-center justify-center">
+                </div>
+              ) : (
+                <div className="h-48 sm:h-56 flex items-center justify-center">
                   <p className="text-sm text-gray-400">Sin datos</p>
                 </div>
               )}
@@ -632,15 +632,15 @@ export default function Home() {
         </div>
 
         {/* Vehículos Registrados - Paginación con Flechas */}
-        <div className="bg-white rounded-lg shadow border border-gray-100 flex-1 overflow-hidden flex flex-col" style={{ minHeight: 0 }}>
-          <div className="px-4 py-3 border-b border-gray-200 flex items-center justify-between flex-shrink-0">
+        <div className="bg-white rounded-lg shadow border border-gray-100">
+          <div className="px-3 sm:px-4 py-3 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <h2 className="text-base font-bold text-gray-900">
               Vehículos Registrados 
               <span className="text-sm font-normal text-gray-500 ml-2">
                 ({coches.length} total)
               </span>
             </h2>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center justify-between sm:justify-end gap-3">
               {totalPaginasVehiculos > 1 && (
                 <div className="flex items-center gap-2">
                   <button
@@ -686,88 +686,88 @@ export default function Home() {
           </div>
 
           {isLoading ? (
-            <div className="flex-1 flex items-center justify-center">
-              <div>
+            <div className="flex items-center justify-center py-12">
+              <div className="text-center">
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
                 <p className="mt-2 text-sm text-gray-600">Cargando vehículos...</p>
-            </div>
               </div>
+            </div>
           ) : coches.length === 0 ? (
-            <div className="flex-1 flex items-center justify-center">
-              <div className="text-center">
+            <div className="flex items-center justify-center py-12">
+              <div className="text-center px-4">
                 <TruckIcon className="mx-auto h-16 w-16 text-gray-300 mb-3" />
                 <h3 className="text-base font-medium text-gray-900 mb-2">No hay vehículos registrados</h3>
                 <p className="text-sm text-gray-500 mb-4">Comienza agregando tu primer vehículo</p>
-                    <Link
+                <Link
                   href="/coches/gestion"
                   className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-4 py-2 rounded-lg hover:from-blue-700 hover:to-indigo-700 transition-all inline-flex items-center gap-2"
-                    >
+                >
                   <PlusIcon className="h-4 w-4" />
                   Agregar Primer Vehículo
-                    </Link>
+                </Link>
               </div>
             </div>
           ) : (
-            <div className="flex-1 flex items-center justify-center px-4 py-6" style={{ minHeight: 0 }}>
-              <div className={`w-full grid gap-4 ${
+            <div className="p-3 sm:p-4">
+              <div className={`w-full grid gap-3 sm:gap-4 ${
                 vehiculosPaginados.length === 1 ? 'grid-cols-1 max-w-md mx-auto' :
-                vehiculosPaginados.length === 2 ? 'grid-cols-2 max-w-3xl mx-auto' :
-                vehiculosPaginados.length === 3 ? 'grid-cols-3 max-w-5xl mx-auto' :
-                vehiculosPaginados.length === 4 ? 'grid-cols-4' :
-                'grid-cols-5'
+                vehiculosPaginados.length === 2 ? 'grid-cols-1 sm:grid-cols-2 max-w-4xl mx-auto' :
+                vehiculosPaginados.length === 3 ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 max-w-6xl mx-auto' :
+                vehiculosPaginados.length === 4 ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4' :
+                'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5'
               }`}>
                 {vehiculosPaginados.map((coche) => (
                   <div
                     key={coche.id}
-                    className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl border-2 border-blue-200 p-4 hover:shadow-xl hover:border-blue-400 transition-all"
+                    className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl border-2 border-blue-200 p-3 sm:p-4 hover:shadow-xl hover:border-blue-400 transition-all"
                   >
-                      <div className="flex items-start justify-between mb-3">
-                        <div className="flex-1 min-w-0">
-                          <h3 className="text-base font-bold text-gray-900 truncate">{coche.nombre}</h3>
-                          <p className="text-sm text-gray-600 truncate">{coche.matricula}</p>
-                        </div>
-                        <span className={`inline-flex px-2.5 py-1 text-xs font-semibold rounded-full flex-shrink-0 ml-2 ${
-                          coche.km_actual ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
-                        }`}>
-                          {coche.km_actual ? 'Activo' : 'Inactivo'}
-                        </span>
+                    <div className="flex items-start justify-between mb-3">
+                      <div className="flex-1 min-w-0">
+                        <h3 className="text-sm sm:text-base font-bold text-gray-900 truncate">{coche.nombre}</h3>
+                        <p className="text-xs sm:text-sm text-gray-600 truncate">{coche.matricula}</p>
                       </div>
-                      
-                      <div className="space-y-2 mb-4">
-                        {coche.marca && coche.modelo && (
-                          <div className="flex items-center gap-2 text-sm text-gray-700">
-                            <TruckIcon className="h-4 w-4 flex-shrink-0 text-blue-600" />
-                            <span className="truncate">{coche.marca} {coche.modelo}</span>
-                  </div>
-                )}
-                        {coche.anio && (
-                          <div className="flex items-center gap-2 text-sm text-gray-700">
-                            <CalendarIcon className="h-4 w-4 flex-shrink-0 text-indigo-600" />
-                            <span>Año {coche.anio}</span>
-              </div>
-            )}
-                        <div className="flex items-center gap-2 text-sm text-gray-700">
-                          <ChartBarIcon className="h-4 w-4 flex-shrink-0 text-purple-600" />
-                          <span className="truncate font-semibold">{coche.km_actual ? `${formatNumber(coche.km_actual)} km` : 'Sin datos'}</span>
-          </div>
-        </div>
-
-                      <div className="flex gap-2">
-                        <Link
-                          href="/coches/kilometraje"
-                          className="flex-1 px-3 py-2 bg-white text-blue-600 border-2 border-blue-300 rounded-lg text-sm font-semibold hover:bg-blue-50 hover:border-blue-400 transition-all text-center"
-                        >
-                          Registrar KM
-                        </Link>
-                        <Link
-                          href="/repostajes/agregar"
-                          className="flex-1 px-3 py-2 bg-white text-orange-600 border-2 border-orange-300 rounded-lg text-sm font-semibold hover:bg-orange-50 hover:border-orange-400 transition-all text-center"
-                        >
-                          Repostar
-                        </Link>
+                      <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full flex-shrink-0 ml-2 ${
+                        coche.km_actual ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
+                      }`}>
+                        {coche.km_actual ? 'Activo' : 'Inactivo'}
+                      </span>
+                    </div>
+                    
+                    <div className="space-y-1.5 sm:space-y-2 mb-3 sm:mb-4">
+                      {coche.marca && coche.modelo && (
+                        <div className="flex items-center gap-2 text-xs sm:text-sm text-gray-700">
+                          <TruckIcon className="h-3 w-3 sm:h-4 sm:w-4 flex-shrink-0 text-blue-600" />
+                          <span className="truncate">{coche.marca} {coche.modelo}</span>
+                        </div>
+                      )}
+                      {coche.anio && (
+                        <div className="flex items-center gap-2 text-xs sm:text-sm text-gray-700">
+                          <CalendarIcon className="h-3 w-3 sm:h-4 sm:w-4 flex-shrink-0 text-indigo-600" />
+                          <span>Año {coche.anio}</span>
+                        </div>
+                      )}
+                      <div className="flex items-center gap-2 text-xs sm:text-sm text-gray-700">
+                        <ChartBarIcon className="h-3 w-3 sm:h-4 sm:w-4 flex-shrink-0 text-purple-600" />
+                        <span className="truncate font-semibold">{coche.km_actual ? `${formatNumber(coche.km_actual)} km` : 'Sin datos'}</span>
                       </div>
                     </div>
-                  ))}
+
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <Link
+                        href="/coches/kilometraje"
+                        className="flex-1 px-3 py-2 bg-white text-blue-600 border-2 border-blue-300 rounded-lg text-xs sm:text-sm font-semibold hover:bg-blue-50 hover:border-blue-400 transition-all text-center"
+                      >
+                        Registrar KM
+                      </Link>
+                      <Link
+                        href="/repostajes/agregar"
+                        className="flex-1 px-3 py-2 bg-white text-orange-600 border-2 border-orange-300 rounded-lg text-xs sm:text-sm font-semibold hover:bg-orange-50 hover:border-orange-400 transition-all text-center"
+                      >
+                        Repostar
+                      </Link>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           )}

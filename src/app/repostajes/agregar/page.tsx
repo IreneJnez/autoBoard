@@ -173,33 +173,35 @@ export default function AgregarRepostajePage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="max-w-4xl mx-auto px-2 sm:px-4 lg:px-8 py-4 sm:py-8">
         {/* Header */}
-        <div className="mb-8 flex items-center justify-between">
+        <div className="mb-6 sm:mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Agregar Repostaje</h1>
-            <p className="text-gray-600 mt-2">Registra un nuevo repostaje de combustible</p>
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Agregar Repostaje</h1>
+            <p className="text-sm sm:text-base text-gray-600 mt-1 sm:mt-2">Registra un nuevo repostaje de combustible</p>
           </div>
           <Link
             href="/repostajes"
-            className="text-sm text-blue-600 hover:text-blue-700 font-medium"
+            className="text-sm text-blue-600 hover:text-blue-700 font-medium flex items-center gap-2 w-fit"
           >
-            ← Volver a lista
+            <ArrowLeftIcon className="h-4 w-4" />
+            <span className="hidden sm:inline">Volver a lista</span>
+            <span className="sm:hidden">Volver</span>
           </Link>
         </div>
 
         {/* Form */}
         <div className="bg-white rounded-lg shadow border border-gray-100">
-          <form onSubmit={(e) => handleSubmit(e, false)} className="p-6 space-y-4">
+          <form onSubmit={(e) => handleSubmit(e, false)} className="p-4 sm:p-6 space-y-4">
             {/* Info automática */}
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
-              <p className="text-sm text-blue-800">
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 sm:p-4 mb-4">
+              <p className="text-xs sm:text-sm text-blue-800">
                 <strong>ℹ️ Nota:</strong> Al guardar el repostaje, se registrará automáticamente el kilometraje en la sección de Kilometraje.
               </p>
             </div>
 
             {/* Coche y Fecha */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
               <div>
                 <label htmlFor="id_coche" className="block text-sm font-medium text-gray-700 mb-2">
                   Vehículo *
@@ -208,7 +210,7 @@ export default function AgregarRepostajePage() {
                   id="id_coche"
                   value={formData.id_coche}
                   onChange={(e) => setFormData({ ...formData, id_coche: e.target.value })}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                  className="w-full px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-sm sm:text-base"
                   required
                 >
                   <option value="">Seleccionar vehículo</option>
@@ -229,14 +231,14 @@ export default function AgregarRepostajePage() {
                   id="fecha"
                   value={formData.fecha}
                   onChange={(e) => setFormData({ ...formData, fecha: e.target.value })}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                  className="w-full px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-sm sm:text-base"
                   required
                 />
               </div>
             </div>
 
             {/* Km y Gasolinera */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
               <div>
                 <label htmlFor="km_actual" className="block text-sm font-medium text-gray-700 mb-2">
                   Kilometraje Actual *
@@ -246,7 +248,7 @@ export default function AgregarRepostajePage() {
                   id="km_actual"
                   value={formData.km_actual}
                   onChange={(e) => setFormData({ ...formData, km_actual: e.target.value })}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                  className="w-full px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-sm sm:text-base"
                   step="1"
                   min="0"
                   placeholder="150000"
@@ -263,14 +265,14 @@ export default function AgregarRepostajePage() {
                   id="gasolinera"
                   value={formData.gasolinera}
                   onChange={(e) => setFormData({ ...formData, gasolinera: e.target.value })}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                  className="w-full px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-sm sm:text-base"
                   placeholder="Ej: Repsol, Cepsa..."
                 />
               </div>
             </div>
 
             {/* Litros y Precio */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
               <div>
                 <label htmlFor="litros" className="block text-sm font-medium text-gray-700 mb-2">
                   Litros (opcional)
@@ -280,7 +282,7 @@ export default function AgregarRepostajePage() {
                   id="litros"
                   value={formData.litros}
                   onChange={(e) => setFormData({ ...formData, litros: e.target.value })}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                  className="w-full px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-sm sm:text-base"
                   step="0.01"
                   min="0"
                   placeholder="40.50 (dejar vacío si no aplica)"
@@ -297,7 +299,7 @@ export default function AgregarRepostajePage() {
                   id="precio_litro"
                   value={formData.precio_litro}
                   onChange={(e) => setFormData({ ...formData, precio_litro: e.target.value })}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors bg-gray-50"
+                  className="w-full px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors bg-gray-50 text-sm sm:text-base"
                   step="0.001"
                   min="0"
                   placeholder="Se calcula automáticamente"
@@ -311,7 +313,7 @@ export default function AgregarRepostajePage() {
             </div>
 
             {/* Costos */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
               <div>
                 <label htmlFor="costo_sin_descuento" className="block text-sm font-medium text-gray-700 mb-2">
                   Costo sin Descuento (€) *
@@ -321,7 +323,7 @@ export default function AgregarRepostajePage() {
                   id="costo_sin_descuento"
                   value={formData.costo_sin_descuento}
                   onChange={(e) => setFormData({ ...formData, costo_sin_descuento: e.target.value })}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                  className="w-full px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-sm sm:text-base"
                   step="0.01"
                   min="0"
                   placeholder="65.00"
@@ -338,7 +340,7 @@ export default function AgregarRepostajePage() {
                   id="descuento"
                   value={formData.descuento}
                   onChange={(e) => setFormData({ ...formData, descuento: e.target.value })}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                  className="w-full px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-sm sm:text-base"
                   step="0.01"
                   min="0"
                   placeholder="0.00"
@@ -354,7 +356,7 @@ export default function AgregarRepostajePage() {
                   id="costo_real"
                   value={formData.costo_real}
                   onChange={(e) => setFormData({ ...formData, costo_real: e.target.value })}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors bg-gray-50"
+                  className="w-full px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors bg-gray-50 text-sm sm:text-base"
                   step="0.01"
                   min="0"
                   placeholder="65.00"
@@ -367,7 +369,7 @@ export default function AgregarRepostajePage() {
             </div>
 
             {/* Pagos */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
               <div>
                 <label htmlFor="pagado_por_mi" className="block text-sm font-medium text-gray-700 mb-2">
                   Pagado por Mí (€) *
@@ -377,7 +379,7 @@ export default function AgregarRepostajePage() {
                   id="pagado_por_mi"
                   value={formData.pagado_por_mi}
                   onChange={(e) => setFormData({ ...formData, pagado_por_mi: e.target.value })}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                  className="w-full px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-sm sm:text-base"
                   step="0.01"
                   min="0"
                   placeholder="65.00"
@@ -394,7 +396,7 @@ export default function AgregarRepostajePage() {
                   id="pagado_por_otros"
                   value={formData.pagado_por_otros}
                   onChange={(e) => setFormData({ ...formData, pagado_por_otros: e.target.value })}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                  className="w-full px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-sm sm:text-base"
                   step="0.01"
                   min="0"
                   placeholder="0.00"
@@ -411,36 +413,37 @@ export default function AgregarRepostajePage() {
                 id="nota"
                 value={formData.nota}
                 onChange={(e) => setFormData({ ...formData, nota: e.target.value })}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                className="w-full px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-sm sm:text-base"
                 rows={3}
                 placeholder="Observaciones adicionales..."
               />
             </div>
 
             {/* Botones */}
-            <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
+            <div className="flex flex-col sm:flex-row justify-end gap-3 pt-4 border-t border-gray-200">
               <Link
                 href="/repostajes"
-                className="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors font-medium min-w-[140px] text-center"
+                className="px-4 sm:px-6 py-2 sm:py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors font-medium text-center text-sm sm:text-base"
               >
                 Cancelar
               </Link>
               <button
                 type="submit"
                 disabled={isSaving}
-                className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-6 py-3 rounded-lg hover:from-blue-700 hover:to-indigo-700 transition-all duration-200 font-medium min-w-[140px] flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-4 sm:px-6 py-2 sm:py-3 rounded-lg hover:from-blue-700 hover:to-indigo-700 transition-all duration-200 font-medium flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed text-sm sm:text-base"
               >
-                <CheckIcon className="h-5 w-5" />
+                <CheckIcon className="h-4 w-4 sm:h-5 sm:w-5" />
                 {isSaving ? 'Guardando...' : 'Guardar'}
               </button>
               <button
                 type="button"
                 onClick={(e) => handleSubmit(e, true)}
                 disabled={isSaving}
-                className="bg-gradient-to-r from-green-600 to-emerald-600 text-white px-6 py-3 rounded-lg hover:from-green-700 hover:to-emerald-700 transition-all duration-200 font-medium min-w-[180px] flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="bg-gradient-to-r from-green-600 to-emerald-600 text-white px-4 sm:px-6 py-2 sm:py-3 rounded-lg hover:from-green-700 hover:to-emerald-700 transition-all duration-200 font-medium flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed text-sm sm:text-base"
               >
-                <PlusIcon className="h-5 w-5" />
-                {isSaving ? 'Guardando...' : 'Guardar y Agregar Otro'}
+                <PlusIcon className="h-4 w-4 sm:h-5 sm:w-5" />
+                <span className="hidden sm:inline">{isSaving ? 'Guardando...' : 'Guardar y Agregar Otro'}</span>
+                <span className="sm:hidden">{isSaving ? 'Guardando...' : 'Guardar + Otro'}</span>
               </button>
             </div>
           </form>
