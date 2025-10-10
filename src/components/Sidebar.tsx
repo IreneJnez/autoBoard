@@ -12,7 +12,8 @@ import {
   ChartBarIcon,
   Bars3Icon,
   XMarkIcon,
-  ArrowRightOnRectangleIcon
+  ArrowRightOnRectangleIcon,
+  DocumentTextIcon
 } from "@heroicons/react/24/outline";
 import AutoBoardLogo from "./AutoBoardLogo";
 import { useAuth } from "@/contexts/AuthContext";
@@ -37,6 +38,7 @@ export default function Sidebar() {
     { name: "Gestión de Vehículos", href: "/coches/gestion", icon: TruckIcon },
     { name: "Kilometraje", href: "/coches/kilometraje", icon: WrenchIcon },
     { name: "Repostajes", href: "/repostajes", icon: FireIcon },
+    { name: "Facturas de Mantenimiento", href: "/coches/facturas-mantenimiento", icon: DocumentTextIcon },
     ...(process.env.NODE_ENV !== 'production' ? [
       { name: "Tipos de Mantenimiento", href: "/coches/tipos-mantenimiento", icon: CogIcon },
       { name: "Eventos", href: "/coches/eventos", icon: CalendarIcon }

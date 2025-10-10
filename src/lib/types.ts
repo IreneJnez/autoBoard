@@ -207,3 +207,13 @@ export interface Repostaje {
   creado_en: string;
   coche?: Coche;
 }
+
+export interface FacturaMantenimiento {
+  id: string;
+  user_id: string;
+  nombre: string;
+  archivo_url: string;
+  fecha_subida: string;
+  monto: number | null;
+  comentario: string | null;
+}
